@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import { API_BASE_URL } from "../config/api";
 import { dispatchLogin } from "../utils/authEvents";
+import { useNavigation } from "../contexts/NavigationContext";
 
 interface GoogleOAuthButtonProps {
   onSuccess?: (user: any) => void;
@@ -11,7 +12,9 @@ interface GoogleOAuthButtonProps {
 
 export default function GoogleOAuthButton({ onSuccess, onError }: GoogleOAuthButtonProps) {
   const navigate = useNavigate();
+  const { userRole } = useNavigation();
   const googleDivRef = useRef<HTMLDivElement | null>(null);
+  const [pendingNavigation, setPendingNavigation] = useState<{ targetUrl: string; userData: any } | null>(null);
 
   useEffect(() => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
@@ -48,16 +51,14 @@ export default function GoogleOAuthButton({ onSuccess, onError }: GoogleOAuthBut
               if (onSuccess) {
                 onSuccess(data.data);
               } else {
-                // Force a complete page reload to ensure cookie is properly set
-                // Using location.replace ensures the browser picks up the new cookie
                 const targetUrl = !data.data.username 
                   ? "/choose-username"
-                  : (data?.data?.role === "admin" || data?.data?.role === "superadmin") 
-                    ? "/admin" 
-                    : "/dashboard";
+                  : (data?.data?.role === "user") 
+                    ? "/dashboard" 
+                    : "/admin";
                 
-                // Use replace to avoid back button issues, with cache-busting
-                window.location.replace(targetUrl + "?t=" + Date.now());
+                // Queue navigation to wait for auth context to update
+                setPendingNavigation({ targetUrl, userData: data.data });
               }
             } catch (err: any) {
               const errorMessage = err?.message || "Google login failed";
@@ -111,6 +112,22 @@ export default function GoogleOAuthButton({ onSuccess, onError }: GoogleOAuthBut
       }, 100);
     }
   }, [navigate, onSuccess, onError]);
+
+  // Handle pending navigation when auth context is ready
+  useEffect(() => {
+    console.log('Checking pending navigation:', { pendingNavigation, userRole });
+    if (pendingNavigation && userRole) {
+      // Auth context has been updated with the user's role
+      console.log('Navigating to:', pendingNavigation.targetUrl, 'with role:', userRole);
+      navigate(pendingNavigation.targetUrl, { 
+        replace: true, 
+        state: { user: pendingNavigation.userData } 
+      });
+      setPendingNavigation(null);
+    } else {
+      console.log('Waiting for auth context - pendingNavigation:', !!pendingNavigation, 'userRole:', userRole);
+    }
+  }, [pendingNavigation, userRole, navigate]);
 
   return <div ref={googleDivRef} className="google-btn-container"></div>;
 }

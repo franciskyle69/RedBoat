@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
-import { fetchActivityLogs, ActivityLogItem } from '../../api/activity';
+import { fetchActivityLogs, ActivityLogItem, deleteActivityLog } from '../../api/activity';
 import '../../styles/main.css';
 
 function formatDateTime(iso?: string) {
@@ -30,6 +30,7 @@ export default function ActivityLogs() {
   const [search, setSearch] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const limit = 20;
 
   const load = async () => {
@@ -60,6 +61,21 @@ export default function ActivityLogs() {
   const handleSearch = () => {
     setPage(1);
     load();
+  };
+
+  const handleDelete = async (id: string) => {
+    const confirmed = window.confirm('Delete this activity log entry?');
+    if (!confirmed) return;
+
+    setDeletingId(id);
+    try {
+      await deleteActivityLog(id);
+      await load();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to delete activity log');
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -103,26 +119,27 @@ export default function ActivityLogs() {
               <th>Who</th>
               <th>What</th>
               <th>Status</th>
+              <th>Action</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={4} style={{ padding: 16 }}>
+                <td colSpan={5} style={{ padding: 16 }}>
                   Loading...
                 </td>
               </tr>
             )}
             {!loading && error && (
               <tr>
-                <td colSpan={4} style={{ padding: 16, color: 'var(--danger, #b91c1c)' }}>
+                <td colSpan={5} style={{ padding: 16, color: 'var(--danger, #b91c1c)' }}>
                   {error}
                 </td>
               </tr>
             )}
             {!loading && !error && logs.length === 0 && (
               <tr>
-                <td colSpan={4} style={{ padding: 16 }}>
+                <td colSpan={5} style={{ padding: 16 }}>
                   No activity found.
                 </td>
               </tr>
@@ -143,6 +160,16 @@ export default function ActivityLogs() {
                   >
                     {log.status || 'success'}
                   </span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    className="admin-button secondary"
+                    onClick={() => handleDelete(log._id)}
+                    disabled={deletingId === log._id}
+                  >
+                    {deletingId === log._id ? 'Deleting...' : 'Delete'}
+                  </button>
                 </td>
               </tr>
             ))}

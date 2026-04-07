@@ -211,6 +211,16 @@ export interface CreateBookingPayload {
   specialRequests?: string;
 }
 
+export interface UpdateBookingPayload {
+  roomId: string;
+  guestName: string;
+  contactNumber: string;
+  checkInDate: string;
+  checkOutDate: string;
+  numberOfGuests: number;
+  specialRequests?: string;
+}
+
 export async function createBooking(payload: CreateBookingPayload): Promise<AdminBooking> {
   const res = await fetch(`${BASE}/bookings`, {
     method: "POST",
@@ -221,6 +231,21 @@ export async function createBooking(payload: CreateBookingPayload): Promise<Admi
   const json = await res.json().catch(() => ({}));
   if (!res.ok) {
     const message = (json as any).details || (json as any).message || "Failed to create booking";
+    throw new Error(message);
+  }
+  return (json as any).data;
+}
+
+export async function updateBooking(id: string, payload: UpdateBookingPayload): Promise<AdminBooking> {
+  const res = await fetch(`${BASE}/bookings/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const message = (json as any).details || (json as any).message || "Failed to update booking";
     throw new Error(message);
   }
   return (json as any).data;

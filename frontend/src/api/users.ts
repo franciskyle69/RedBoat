@@ -8,6 +8,11 @@ export interface AdminPermissions {
   manageHousekeeping?: boolean;
   manageUsers?: boolean;
   viewReports?: boolean;
+  viewCalendar?: boolean;
+  viewRevenue?: boolean;
+  viewActivityLogs?: boolean;
+  manageBackup?: boolean;
+  manageSettings?: boolean;
 }
 
 export interface User {

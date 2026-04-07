@@ -7,7 +7,8 @@ export interface RouteConfig {
   description?: string;
   icon?: string;
   requiresAuth?: boolean;
-  requiredRole?: 'user' | 'admin';
+  requiredRole?: 'user' | 'admin' | 'superadmin' | string;
+  requiredPermission?: string;
   isPublic?: boolean;
   isHidden?: boolean;
   children?: RouteConfig[];
@@ -20,7 +21,7 @@ export interface RouteConfig {
 
 export interface UserContext {
   isAuthenticated: boolean;
-  role?: 'user' | 'admin' | 'superadmin';
+  role?: string;
   permissions?: string[];
   loading?: boolean;
 }

@@ -54,3 +54,15 @@ export async function fetchActivityLogs(params: ActivityLogQuery = {}): Promise<
   }
   return json as ActivityLogResponse;
 }
+
+export async function deleteActivityLog(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/activity/logs/${id}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+  const json = await res.json().catch(() => ({} as any));
+  if (!res.ok) {
+    const message = (json as any).message || 'Failed to delete activity log';
+    throw new Error(message);
+  }
+}

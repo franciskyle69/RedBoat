@@ -9,11 +9,12 @@ interface CheckOutModalProps {
   setCheckOutNotes: (v: string) => void;
   checkOutAdditionalCharges: string;
   setCheckOutAdditionalCharges: (v: string) => void;
+  isSubmitting: boolean;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-export default function CheckOutModal({ booking, formatDate, roomCondition, setRoomCondition, checkOutNotes, setCheckOutNotes, checkOutAdditionalCharges, setCheckOutAdditionalCharges, onConfirm, onClose }: CheckOutModalProps) {
+export default function CheckOutModal({ booking, formatDate, roomCondition, setRoomCondition, checkOutNotes, setCheckOutNotes, checkOutAdditionalCharges, setCheckOutAdditionalCharges, isSubmitting, onConfirm, onClose }: CheckOutModalProps) {
   return (
     <div className="modal-overlay">
       <div className="modal-content">
@@ -77,8 +78,10 @@ export default function CheckOutModal({ booking, formatDate, roomCondition, setR
             </label>
           </div>
           <div className="modal-footer" style={{ marginTop: '20px', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-            <button className="btn-secondary" onClick={onClose}>Cancel</button>
-            <button className="btn-checkout" onClick={onConfirm}>Confirm Check-out</button>
+            <button className="btn-secondary" onClick={onClose} disabled={isSubmitting}>Cancel</button>
+            <button className="btn-checkout" onClick={onConfirm} disabled={isSubmitting} style={{ display: "inline-flex", alignItems: "center", gap: "8px", opacity: isSubmitting ? 0.8 : 1 }}>
+              {isSubmitting ? <><span className="loading-spinner" /> Checking out...</> : "Confirm Check-out"}
+            </button>
           </div>
         </div>
       </div>

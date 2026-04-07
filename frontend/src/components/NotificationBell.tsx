@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNotifications } from "../contexts/NotificationContext";
 
 export default function NotificationBell() {
-  const { unread, history, markAllRead, markRead, removePersisted, hasMore, loadingMore, loadMore } = useNotifications();
+  const { unread, history, markAllRead, markRead, markUnread, removePersisted, hasMore, loadingMore, loadMore } = useNotifications();
   const navigate = (window as any).appNavigate as ((path: string) => void) | undefined;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
@@ -16,10 +16,6 @@ export default function NotificationBell() {
     document.addEventListener('click', onDocClick);
     return () => document.removeEventListener('click', onDocClick);
   }, []);
-
-  useEffect(() => {
-    if (open) markAllRead();
-  }, [open, markAllRead]);
 
   return (
     <div ref={ref} style={{ position: 'relative' }}>
@@ -67,7 +63,23 @@ export default function NotificationBell() {
           boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
           zIndex: 9999
         }}>
-          <div style={{ padding: '10px 12px', borderBottom: '1px solid #f1f5f9', fontWeight: 600 }}>Notifications</div>
+          <div style={{ padding: '10px 12px', borderBottom: '1px solid #f1f5f9', fontWeight: 600, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+            <span>Notifications</span>
+            <button
+              type="button"
+              onClick={markAllRead}
+              style={{
+                border: '1px solid #e5e7eb',
+                background: '#f8fafc',
+                borderRadius: 6,
+                fontSize: 12,
+                padding: '4px 8px',
+                cursor: 'pointer'
+              }}
+            >
+              Mark all read
+            </button>
+          </div>
           <div style={{ display: 'flex', flexDirection: 'column', overflowY: 'auto' }}>
             {history.length === 0 ? (
               <div style={{ padding: 12, color: '#6b7280' }}>No notifications yet</div>
@@ -90,6 +102,20 @@ export default function NotificationBell() {
                     }}>
                     {item.message}
                   </div>
+                  <button
+                    type="button"
+                    aria-label={item.isRead ? 'Mark notification unread' : 'Mark notification read'}
+                    onClick={async () => {
+                      if (item.isRead) {
+                        await markUnread(item.id);
+                      } else {
+                        await markRead(item.id);
+                      }
+                    }}
+                    style={{ background: 'none', border: 'none', color: item.isRead ? '#2563eb' : '#16a34a', cursor: 'pointer', fontSize: 12, whiteSpace: 'nowrap' }}
+                  >
+                    {item.isRead ? 'Unread' : 'Read'}
+                  </button>
                   <button aria-label="Delete notification" onClick={() => removePersisted(item.id)} style={{ background: 'none', border: 'none', color: '#9ca3af', cursor: 'pointer' }}>✖</button>
                 </div>
               ))

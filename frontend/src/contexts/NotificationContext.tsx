@@ -19,10 +19,11 @@ interface NotificationContextValue {
   remove: (id: string) => void;
   removePersisted: (id: string) => Promise<void>;
   markRead: (id: string) => Promise<void>;
+  markUnread: (id: string) => Promise<void>;
   items: NotificationItem[];
   history: NotificationItem[];
   unread: number;
-  markAllRead: () => void;
+  markAllRead: () => Promise<void>;
   loadMore: () => Promise<void>;
   hasMore: boolean;
   loadingMore: boolean;
@@ -99,6 +100,18 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     setUnread(prev => Math.max(0, prev - 1));
   }, [isAuthed]);
 
+  const markUnread = useCallback(async (id: string) => {
+    if (!isAuthed) return;
+    try {
+      await fetch(`${API}/notifications/${id}/unread`, {
+        method: 'POST',
+        credentials: 'include'
+      });
+    } catch {}
+    setHistory(prev => prev.map(n => n.id === id ? { ...n, isRead: false } : n));
+    setUnread(prev => prev + 1);
+  }, [isAuthed]);
+
   const removePersisted = useCallback(async (id: string) => {
     if (!isAuthed) return;
     try {
@@ -127,7 +140,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     setLoadingMore(false);
   }, [isAuthed, loadingMore, hasMore, history]);
 
-  const value = useMemo(() => ({ items, notify, remove, removePersisted, markRead, history, unread, markAllRead, loadMore, hasMore, loadingMore }), [items, notify, remove, removePersisted, markRead, history, unread, markAllRead, hasMore, loadingMore]);
+  const value = useMemo(() => ({ items, notify, remove, removePersisted, markRead, markUnread, history, unread, markAllRead, loadMore, hasMore, loadingMore }), [items, notify, remove, removePersisted, markRead, markUnread, history, unread, markAllRead, hasMore, loadingMore]);
 
   // Auth watcher: check /me once on mount and listen for auth events
   useEffect(() => {

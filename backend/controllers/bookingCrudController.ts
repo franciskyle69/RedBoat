@@ -17,6 +17,17 @@ const formatDateShort = (date: Date | string | undefined): string | undefined =>
   return d.toLocaleDateString();
 };
 
+const parseDateOnly = (value: string): Date | null => {
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})/.exec(value);
+  if (dateOnly) {
+    return new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]));
+  }
+
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+};
+
 const buildBookingSummary = (booking: any, overrides: Partial<BookingSummaryDetails> = {}): string => {
   const room: any = booking.room;
   const roomLabel = room
@@ -57,7 +68,7 @@ export class BookingCrudController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -306,12 +317,155 @@ export class BookingCrudController {
     }
   }
 
+  // Update booking reservation details (admin only)
+  static async updateBooking(req: AuthenticatedRequest, res: Response) {
+    try {
+      const payload = req.user!;
+
+      if (payload.role === "user") {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const bookingId = req.params.id;
+      const {
+        roomId,
+        checkInDate,
+        checkOutDate,
+        numberOfGuests,
+        guestName,
+        contactNumber,
+        specialRequests,
+      } = req.body as {
+        roomId: string;
+        checkInDate: string;
+        checkOutDate: string;
+        numberOfGuests: number;
+        guestName: string;
+        contactNumber: string;
+        specialRequests?: string | null;
+      };
+
+      const booking = await Booking.findById(bookingId);
+      if (!booking) {
+        return res.status(404).json({ message: "Booking not found" });
+      }
+
+      if (!['pending', 'confirmed'].includes(booking.status)) {
+        return res.status(400).json({
+          message: "Only pending or confirmed reservations can be edited",
+        });
+      }
+
+      const room = await Room.findById(roomId);
+      if (!room) {
+        return res.status(404).json({ message: "Room not found" });
+      }
+
+      if (!room.isAvailable) {
+        return res.status(400).json({ message: "Room is not available" });
+      }
+
+      const checkIn = new Date(checkInDate);
+      const checkOut = new Date(checkOutDate);
+      if (Number.isNaN(checkIn.getTime()) || Number.isNaN(checkOut.getTime())) {
+        return res.status(400).json({ message: "Invalid check-in or check-out date" });
+      }
+
+      const checkInDay = parseDateOnly(checkInDate);
+      const checkOutDay = parseDateOnly(checkOutDate);
+      if (!checkInDay || !checkOutDay) {
+        return res.status(400).json({ message: "Invalid check-in or check-out date" });
+      }
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (checkInDay < today || checkOutDay < today) {
+        return res.status(400).json({ message: "Past dates are not allowed" });
+      }
+
+      if (checkOut <= checkIn) {
+        return res.status(400).json({ message: "Check-out date must be after check-in date" });
+      }
+
+      const conflictingBooking = await Booking.findOne({
+        _id: { $ne: bookingId },
+        room: roomId,
+        status: { $in: ["confirmed", "checked-in"] },
+        $or: [
+          {
+            checkInDate: { $lte: checkOut },
+            checkOutDate: { $gte: checkIn },
+          },
+        ],
+      });
+
+      if (conflictingBooking) {
+        return res.status(400).json({
+          message: "Room is not available for the selected dates",
+        });
+      }
+
+      const pricing = calculateBookingPricing({
+        roomPrice: room.price,
+        capacity: room.capacity,
+        checkInDate: checkIn,
+        checkOutDate: checkOut,
+        numberOfGuests,
+      });
+
+      booking.room = room._id as any;
+      booking.checkInDate = checkIn;
+      booking.checkOutDate = checkOut;
+      booking.numberOfGuests = numberOfGuests;
+      booking.totalAmount = pricing.totalAmount;
+      booking.guestName = guestName;
+      booking.contactNumber = encrypt(contactNumber) ?? contactNumber;
+      booking.specialRequests = specialRequests ?? undefined;
+      booking.updatedAt = new Date();
+
+      await booking.save();
+      await booking.populate("user", "username");
+      await booking.populate("room", "roomNumber roomType price");
+
+      await logActivity(req, {
+        action: 'update_booking',
+        resource: 'booking',
+        resourceId: bookingId,
+        details: {
+          roomId,
+          checkInDate,
+          checkOutDate,
+          numberOfGuests,
+          guestName,
+        },
+      });
+
+      await NotificationController.createForUser(
+        booking.user.toString(),
+        'info',
+        'Your reservation details were updated by admin.',
+        '/user/bookings'
+      );
+
+      return res.json({
+        message: "Booking updated successfully",
+        data: booking,
+      });
+    } catch (err) {
+      console.error(err);
+      return res.status(500).json({
+        message: "Server error",
+        details: err instanceof Error ? err.message : "An unexpected error occurred",
+      });
+    }
+  }
+
   // Update booking status (admin only)
   static async updateBookingStatus(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -465,9 +619,10 @@ export class BookingCrudController {
         return res.status(404).json({ message: "Booking not found" });
       }
 
-      // Check if user owns the booking or is admin/superadmin
+      // Check if user owns the booking or has admin-like role.
+      // RBAC middleware already enforces module permissions before this handler.
       const isOwner = booking.user.toString() === payload.sub;
-      const isAdmin = payload.role === "admin" || payload.role === "superadmin";
+      const isAdmin = payload.role !== "user";
 
       if (!isOwner && !isAdmin) {
         return res.status(403).json({ 

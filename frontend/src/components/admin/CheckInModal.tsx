@@ -5,15 +5,18 @@ interface CheckInModalProps {
   formatDate: (d: string) => string;
   paymentStatus: string;
   updatePaymentStatus: (bookingId: string, status: "pending" | "paid" | "refunded") => Promise<void> | void;
+  isPaymentUpdating: boolean;
+  paymentUpdatingStatus: "pending" | "paid" | "refunded" | null;
   checkInNotes: string;
   setCheckInNotes: (v: string) => void;
   checkInAdditionalCharges: string;
   setCheckInAdditionalCharges: (v: string) => void;
+  isSubmitting: boolean;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-export default function CheckInModal({ booking, formatDate, paymentStatus, updatePaymentStatus, checkInNotes, setCheckInNotes, checkInAdditionalCharges, setCheckInAdditionalCharges, onConfirm, onClose }: CheckInModalProps) {
+export default function CheckInModal({ booking, formatDate, paymentStatus, updatePaymentStatus, isPaymentUpdating, paymentUpdatingStatus, checkInNotes, setCheckInNotes, checkInAdditionalCharges, setCheckInAdditionalCharges, isSubmitting, onConfirm, onClose }: CheckInModalProps) {
   const paymentBg = paymentStatus === "paid" ? "#10b981" : paymentStatus === "pending" ? "#f59e0b" : "#ef4444";
   return (
     <div className="modal-overlay">
@@ -40,13 +43,13 @@ export default function CheckInModal({ booking, formatDate, paymentStatus, updat
               </span>
               <div style={{ marginTop: "10px", display: "flex", gap: "8px" }}>
                 {paymentStatus !== "paid" && (
-                  <button onClick={() => updatePaymentStatus(booking._id, "paid")} style={{ backgroundColor: "#10b981", color: "white", border: "none", padding: "6px 12px", borderRadius: "4px", cursor: "pointer", fontSize: "14px" }}>Mark as Paid</button>
+                  <button disabled={isPaymentUpdating || isSubmitting} onClick={() => updatePaymentStatus(booking._id, "paid")} style={{ backgroundColor: "#10b981", color: "white", border: "none", padding: "6px 12px", borderRadius: "4px", cursor: isPaymentUpdating || isSubmitting ? "not-allowed" : "pointer", fontSize: "14px", opacity: isPaymentUpdating || isSubmitting ? 0.7 : 1, display: "inline-flex", alignItems: "center", gap: "6px" }}>{paymentUpdatingStatus === "paid" ? <><span className="loading-spinner" /> Updating...</> : "Mark as Paid"}</button>
                 )}
                 {paymentStatus !== "refunded" && paymentStatus === "paid" && (
-                  <button onClick={() => updatePaymentStatus(booking._id, "refunded")} style={{ backgroundColor: "#ef4444", color: "white", border: "none", padding: "6px 12px", borderRadius: "4px", cursor: "pointer", fontSize: "14px" }}>Mark as Refunded</button>
+                  <button disabled={isPaymentUpdating || isSubmitting} onClick={() => updatePaymentStatus(booking._id, "refunded")} style={{ backgroundColor: "#ef4444", color: "white", border: "none", padding: "6px 12px", borderRadius: "4px", cursor: isPaymentUpdating || isSubmitting ? "not-allowed" : "pointer", fontSize: "14px", opacity: isPaymentUpdating || isSubmitting ? 0.7 : 1, display: "inline-flex", alignItems: "center", gap: "6px" }}>{paymentUpdatingStatus === "refunded" ? <><span className="loading-spinner" /> Updating...</> : "Mark as Refunded"}</button>
                 )}
                 {paymentStatus !== "pending" && (
-                  <button onClick={() => updatePaymentStatus(booking._id, "pending")} style={{ backgroundColor: "#f59e0b", color: "white", border: "none", padding: "6px 12px", borderRadius: "4px", cursor: "pointer", fontSize: "14px" }}>Mark as Pending</button>
+                  <button disabled={isPaymentUpdating || isSubmitting} onClick={() => updatePaymentStatus(booking._id, "pending")} style={{ backgroundColor: "#f59e0b", color: "white", border: "none", padding: "6px 12px", borderRadius: "4px", cursor: isPaymentUpdating || isSubmitting ? "not-allowed" : "pointer", fontSize: "14px", opacity: isPaymentUpdating || isSubmitting ? 0.7 : 1, display: "inline-flex", alignItems: "center", gap: "6px" }}>{paymentUpdatingStatus === "pending" ? <><span className="loading-spinner" /> Updating...</> : "Mark as Pending"}</button>
                 )}
               </div>
             </div>
@@ -75,8 +78,10 @@ export default function CheckInModal({ booking, formatDate, paymentStatus, updat
             </label>
           </div>
           <div className="modal-footer" style={{ marginTop: '20px', display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-            <button className="btn-secondary" onClick={onClose}>Cancel</button>
-            <button className="btn-checkin" onClick={onConfirm}>Confirm Check-in</button>
+            <button className="btn-secondary" onClick={onClose} disabled={isSubmitting || isPaymentUpdating}>Cancel</button>
+            <button className="btn-checkin" onClick={onConfirm} disabled={isSubmitting || isPaymentUpdating} style={{ display: "inline-flex", alignItems: "center", gap: "8px", opacity: isSubmitting || isPaymentUpdating ? 0.8 : 1 }}>
+              {isSubmitting ? <><span className="loading-spinner" /> Checking in...</> : "Confirm Check-in"}
+            </button>
           </div>
         </div>
       </div>

@@ -3,11 +3,26 @@ import { Role } from '../models/Role';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { logActivity } from '../services/activityLogService';
 
+function normalizeRolePermissions(permissions: any) {
+  return {
+    manageBookings: permissions?.manageBookings !== false,
+    manageRooms: permissions?.manageRooms !== false,
+    manageHousekeeping: permissions?.manageHousekeeping !== false,
+    manageUsers: permissions?.manageUsers !== false,
+    viewReports: permissions?.viewReports !== false,
+    viewCalendar: permissions?.viewCalendar !== false,
+    viewRevenue: permissions?.viewRevenue !== false,
+    viewActivityLogs: permissions?.viewActivityLogs !== false,
+    manageBackup: permissions?.manageBackup !== false,
+    manageSettings: permissions?.manageSettings !== false,
+  };
+}
+
 export class RoleController {
   static async list(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (payload.role !== 'admin' && payload.role !== 'superadmin') {
+      if (payload.role === 'user') {
         return res.status(403).json({ message: 'Admin access required' });
       }
       const roles = await Role.find({}).sort({ isSystem: -1, name: 1 }).lean();
@@ -36,13 +51,7 @@ export class RoleController {
       if (existing) {
         return res.status(400).json({ message: 'A role with this name already exists' });
       }
-      const perms = {
-        manageBookings: permissions?.manageBookings !== false,
-        manageRooms: permissions?.manageRooms !== false,
-        manageHousekeeping: permissions?.manageHousekeeping !== false,
-        manageUsers: permissions?.manageUsers !== false,
-        viewReports: permissions?.viewReports !== false,
-      };
+      const perms = normalizeRolePermissions(permissions);
       const role = new Role({ name: n, permissions: perms, isSystem: false });
       await role.save();
       await logActivity(req, {
@@ -84,13 +93,7 @@ export class RoleController {
         role.name = n;
       }
       if (permissions && typeof permissions === 'object') {
-        (role as any).permissions = {
-          manageBookings: permissions.manageBookings !== false,
-          manageRooms: permissions.manageRooms !== false,
-          manageHousekeeping: permissions.manageHousekeeping !== false,
-          manageUsers: permissions.manageUsers !== false,
-          viewReports: permissions.viewReports !== false,
-        };
+        (role as any).permissions = normalizeRolePermissions(permissions);
       }
       role.updatedAt = new Date();
       await role.save();

@@ -5,119 +5,39 @@ import { routingManager } from '../utils/routeUtils';
 import { API_BASE_URL } from '../config/api';
 import { RoutePermission } from '../types/routing';
 import { UserContext } from '../types/routing';
+import { useNavigation } from '../contexts/NavigationContext';
 
 interface RouteGuardProps {
   children?: React.ReactNode;
   requiredRole?: 'user' | 'admin';
+  requiredPermission?: string;
   fallback?: React.ReactNode;
 }
 
 export function RouteGuard({ 
   children, 
   requiredRole, 
+  requiredPermission,
   fallback 
 }: RouteGuardProps): JSX.Element | null {
-  const [userContext, setUserContext] = useState<UserContext>({
-    isAuthenticated: false,
-    loading: true
-  });
+  const { userRole, userPermissions, isRouteAccessible } = useNavigation();
   const [blocked, setBlocked] = useState<boolean>(false);
-  const [permission, setPermission] = useState<RoutePermission | null>(null);
   const location = useLocation();
 
-  useEffect(() => {
-    const checkAuth = async () => {
-      try {
-        const response = await fetch(`${API_BASE_URL}/me`, {
-          credentials: 'include'
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          const context: UserContext = {
-            isAuthenticated: true,
-            role: data.data?.role || 'user',
-            loading: false
-          };
-          setUserContext(context);
-          routingManager.setUserContext(context);
-        } else {
-          // If server indicates account is blocked (403), mark blocked
-          if (response.status === 403) {
-            setBlocked(true);
-          }
-          setUserContext({
-            isAuthenticated: false,
-            loading: false
-          });
-        }
-      } catch (error) {
-        console.error('Auth check failed:', error);
-        setUserContext({
-          isAuthenticated: false,
-          loading: false
-        });
-      }
-    };
-
-    // Add timeout to prevent hanging
-    const timeoutId = setTimeout(() => {
-      console.log('RouteGuard auth check timeout - proceeding without authentication');
-      setUserContext({
-        isAuthenticated: false,
-        loading: false
-      });
-    }, 3000); // 3 second timeout
-
-    checkAuth().finally(() => {
-      clearTimeout(timeoutId);
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!userContext.loading) {
-      const routePermission = routingManager.checkRoutePermission(location.pathname);
-      setPermission(routePermission);
-    }
-  }, [location.pathname, userContext.loading]);
-
-  // Show loading spinner while checking authentication
-  if (userContext.loading) {
-    return <>{fallback || <LoadingSpinner />}</>;
+  // If userRole is null, not authenticated
+  if (userRole === null) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // If blocked, redirect to /blocked (allow viewing the blocked page itself)
+  // If blocked, redirect to /blocked
   if (blocked && location.pathname !== '/blocked') {
     return <Navigate to="/blocked" replace />;
   }
 
-  // Debug logging
-  console.log("RouteGuard check:", {
-    path: location.pathname,
-    isAuthenticated: userContext.isAuthenticated,
-    role: userContext.role,
-    requiredRole,
-    isPublicRoute: routingManager.isPublicRoute(location.pathname)
-  });
-
-  // Check if user is authenticated for protected routes
-  if (!userContext.isAuthenticated && !routingManager.isPublicRoute(location.pathname)) {
-    console.log("RouteGuard: Redirecting to login - not authenticated");
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  // Check role-based access
-  if (requiredRole && userContext.role !== requiredRole) {
-    const effectiveRole = userContext.role === 'superadmin' ? 'admin' : userContext.role;
-    if (requiredRole && effectiveRole !== requiredRole) {
-      const redirectTo = effectiveRole === 'admin' ? '/admin' : '/dashboard';
-      return <Navigate to={redirectTo} replace />;
-    }
-  }
-
-  // Check route-specific permissions
-  if (permission && !permission.canAccess) {
-    return <Navigate to={permission.redirectTo || '/'} replace />;
+  // Check if route is accessible (includes role and permission checks)
+  if (!isRouteAccessible(location.pathname)) {
+    const redirectTo = (userRole !== 'user') ? '/admin' : '/dashboard';
+    return <Navigate to={redirectTo} replace />;
   }
 
   return (

@@ -72,6 +72,12 @@ router.get(
   requirePermission('readAny', 'housekeeping'),
   asyncHandler(RoomController.getHousekeepingOverview)
 );
+router.get(
+  '/housekeeping/history',
+  requireAuth,
+  requirePermission('readAny', 'housekeeping'),
+  asyncHandler(RoomController.getHousekeepingHistory)
+);
 router.put(
   '/housekeeping/:id',
   requireAuth,

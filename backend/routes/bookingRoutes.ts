@@ -47,6 +47,14 @@ router.put(
 );
 
 router.put(
+  '/:id',
+  requireAuth,
+  requirePermission('updateAny', 'booking'),
+  validateBody(bookingSchemas.updateBooking),
+  asyncHandler(BookingCrudController.updateBooking)
+);
+
+router.put(
   '/:bookingId/payment',
   requireAuth,
   requirePermission('updateOwn', 'booking'),

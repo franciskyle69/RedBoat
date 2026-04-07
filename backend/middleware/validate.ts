@@ -83,6 +83,15 @@ export const bookingSchemas = {
     contactNumber: z.string().min(3).max(50),
     specialRequests: z.string().max(1000).optional().nullable(),
   }),
+  updateBooking: z.object({
+    roomId: z.string().min(1),
+    checkInDate: z.string().min(1),
+    checkOutDate: z.string().min(1),
+    numberOfGuests: z.coerce.number().int().positive(),
+    guestName: z.string().min(1).max(200),
+    contactNumber: z.string().min(3).max(50),
+    specialRequests: z.string().max(1000).optional().nullable(),
+  }),
   updateStatus: z.object({
     status: bookingStatusEnum,
     adminNotes: z.string().max(1000).optional().nullable(),
@@ -143,6 +152,9 @@ export const feedbackSchemas = {
   createFeedback: z.object({
     rating: z.coerce.number().int().min(1).max(5),
     comment: z.string().min(1).max(1000),
+  }),
+  respondFeedback: z.object({
+    adminResponse: z.string().min(1).max(1000),
   }),
 };
 

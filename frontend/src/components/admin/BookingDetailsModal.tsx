@@ -7,11 +7,13 @@ interface BookingDetailsModalProps {
   adminNotes: string;
   setAdminNotes: (v: string) => void;
   updatePaymentStatus: (bookingId: string, status: "pending" | "paid" | "refunded") => Promise<void> | void;
+  isPaymentUpdating: boolean;
+  paymentUpdatingStatus: "pending" | "paid" | "refunded" | null;
   updateBookingStatus: (bookingId: string, status: string) => Promise<void> | void;
   onClose: () => void;
 }
 
-export default function BookingDetailsModal({ booking, formatDate, adminNotes, setAdminNotes, updatePaymentStatus, updateBookingStatus, onClose }: BookingDetailsModalProps) {
+export default function BookingDetailsModal({ booking, formatDate, adminNotes, setAdminNotes, updatePaymentStatus, isPaymentUpdating, paymentUpdatingStatus, updateBookingStatus, onClose }: BookingDetailsModalProps) {
   const formatPaymentMethod = (method?: string) => {
     if (!method) return "N/A";
     return method.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -113,6 +115,7 @@ export default function BookingDetailsModal({ booking, formatDate, adminNotes, s
               <div style={{ marginTop: "10px", display: "flex", gap: "8px", flexWrap: "wrap" }}>
                 {booking.paymentStatus !== "paid" && (
                   <button
+                    disabled={isPaymentUpdating}
                     onClick={() => updatePaymentStatus(booking._id, "paid")}
                     style={{
                       backgroundColor: "#10b981",
@@ -120,15 +123,20 @@ export default function BookingDetailsModal({ booking, formatDate, adminNotes, s
                       border: "none",
                       padding: "6px 12px",
                       borderRadius: "4px",
-                      cursor: "pointer",
-                      fontSize: "14px"
+                      cursor: isPaymentUpdating ? "not-allowed" : "pointer",
+                      fontSize: "14px",
+                      opacity: isPaymentUpdating ? 0.7 : 1,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px"
                     }}
                   >
-                    Paid in Cash
+                    {paymentUpdatingStatus === "paid" ? <><span className="loading-spinner" /> Updating...</> : "Paid in Cash"}
                   </button>
                 )}
                 {booking.paymentStatus !== "refunded" && booking.paymentStatus === "paid" && (
                   <button
+                    disabled={isPaymentUpdating}
                     onClick={() => updatePaymentStatus(booking._id, "refunded")}
                     style={{
                       backgroundColor: "#ef4444",
@@ -136,16 +144,21 @@ export default function BookingDetailsModal({ booking, formatDate, adminNotes, s
                       border: "none",
                       padding: "6px 12px",
                       borderRadius: "4px",
-                      cursor: "pointer",
-                      fontSize: "14px"
+                      cursor: isPaymentUpdating ? "not-allowed" : "pointer",
+                      fontSize: "14px",
+                      opacity: isPaymentUpdating ? 0.7 : 1,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px"
                     }}
                   >
-                    Mark as Refunded
+                    {paymentUpdatingStatus === "refunded" ? <><span className="loading-spinner" /> Updating...</> : "Mark as Refunded"}
                   </button>
                 )}
                 {/* Only show "Mark as Pending" if payment is refunded (not if paid - unfair to user who already paid) */}
                 {booking.paymentStatus === "refunded" && (
                   <button
+                    disabled={isPaymentUpdating}
                     onClick={() => updatePaymentStatus(booking._id, "pending")}
                     style={{
                       backgroundColor: "#f59e0b",
@@ -153,11 +166,15 @@ export default function BookingDetailsModal({ booking, formatDate, adminNotes, s
                       border: "none",
                       padding: "6px 12px",
                       borderRadius: "4px",
-                      cursor: "pointer",
-                      fontSize: "14px"
+                      cursor: isPaymentUpdating ? "not-allowed" : "pointer",
+                      fontSize: "14px",
+                      opacity: isPaymentUpdating ? 0.7 : 1,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "6px"
                     }}
                   >
-                    Mark as Pending
+                    {paymentUpdatingStatus === "pending" ? <><span className="loading-spinner" /> Updating...</> : "Mark as Pending"}
                   </button>
                 )}
               </div>

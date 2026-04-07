@@ -60,7 +60,7 @@ function ChooseUsername() {
       if (res.ok) {
         // Username set successfully, redirect to dashboard
         const role = data?.data?.role || userData?.role;
-        const isAdminLike = role === "admin" || role === "superadmin";
+        const isAdminLike = role && role !== "user";
         navigate(isAdminLike ? "/admin" : "/dashboard", { 
           replace: true, 
           state: { user: { ...userData, username: username.trim() } } 

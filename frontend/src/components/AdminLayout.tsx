@@ -17,6 +17,11 @@ interface AdminPermissions {
   manageHousekeeping?: boolean;
   manageUsers?: boolean;
   viewReports?: boolean;
+  viewCalendar?: boolean;
+  viewRevenue?: boolean;
+  viewActivityLogs?: boolean;
+  manageBackup?: boolean;
+  manageSettings?: boolean;
 }
 
 interface UserInfo {
@@ -106,12 +111,13 @@ function AdminLayout({ children, pageTitle }: AdminLayoutProps) {
       : userInfo.username || "Admin";
 
   const isSuperadmin = userInfo.role === "superadmin";
+  const isAdminLike = userInfo.role === "admin" || (userInfo.role !== "user" && !!userInfo.role);
   const perms: AdminPermissions = userInfo.adminPermissions || {};
-  const canBookings = isSuperadmin || (userInfo.role === "admin" && perms.manageBookings !== false);
-  const canRooms = isSuperadmin || (userInfo.role === "admin" && perms.manageRooms !== false);
-  const canHousekeeping = isSuperadmin || (userInfo.role === "admin" && perms.manageHousekeeping !== false);
-  const canUsers = isSuperadmin || (userInfo.role === "admin" && perms.manageUsers !== false);
-  const canReports = isSuperadmin || (userInfo.role === "admin" && perms.viewReports !== false);
+  const canBookings = isSuperadmin || (isAdminLike && perms.manageBookings !== false);
+  const canRooms = isSuperadmin || (isAdminLike && perms.manageRooms !== false);
+  const canHousekeeping = isSuperadmin || (isAdminLike && perms.manageHousekeeping !== false);
+  const canUsers = isSuperadmin || (isAdminLike && perms.manageUsers !== false);
+  const canReports = isSuperadmin || (isAdminLike && perms.viewReports !== false);
 
   const resolveAvatarSrc = (src?: string) => {
     if (!src) return defaultAvatar;
@@ -183,6 +189,16 @@ function AdminLayout({ children, pageTitle }: AdminLayoutProps) {
           >
             <span className="material-icons-outlined">group</span>
             Users
+          </Link>
+        )}
+
+        {canUsers && (
+          <Link
+            to="/admin/feedback"
+            className={`menu-item ${isActive("/admin/feedback") ? "active" : ""}`}
+          >
+            <span className="material-icons-outlined">feedback</span>
+            Feedback
           </Link>
         )}
 

@@ -3,11 +3,9 @@ import { Link } from "react-router-dom";
 import "../../styles/main.css";
 import AdminLayout from "../../components/AdminLayout";
 import { useNotifications } from "../../contexts/NotificationContext";
-import * as FeedbackApi from "../../api/feedback";
 import * as UsersApi from "../../api/users";
 import * as RolesApi from "../../api/roles";
 import type { RolePermissions } from "../../api/roles";
-import StarRating from "../../components/StarRating";
 
 const PERM_LABELS: { key: keyof RolePermissions; label: string }[] = [
   { key: "manageBookings", label: "Bookings" },
@@ -15,13 +13,15 @@ const PERM_LABELS: { key: keyof RolePermissions; label: string }[] = [
   { key: "manageHousekeeping", label: "Housekeeping" },
   { key: "manageUsers", label: "Users" },
   { key: "viewReports", label: "Reports" },
+  { key: "viewCalendar", label: "Calendar" },
+  { key: "viewRevenue", label: "Revenue" },
+  { key: "viewActivityLogs", label: "Activity Logs" },
+  { key: "manageBackup", label: "Backup" },
+  { key: "manageSettings", label: "Settings" },
 ];
 
 function UserManagement() {
   const { notify } = useNotifications();
-  const [feedback, setFeedback] = useState<FeedbackApi.FeedbackItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [ratingFilter, setRatingFilter] = useState<string>("all");
   const [showUserList, setShowUserList] = useState(false);
   const [users, setUsers] = useState<UsersApi.User[]>([]);
   const [usersLoading, setUsersLoading] = useState(false);
@@ -36,23 +36,16 @@ function UserManagement() {
     manageHousekeeping: true,
     manageUsers: true,
     viewReports: true,
+    viewCalendar: true,
+    viewRevenue: true,
+    viewActivityLogs: true,
+    manageBackup: true,
+    manageSettings: true,
   });
   const [editingRoleId, setEditingRoleId] = useState<string | null>(null);
   const [editRolePerms, setEditRolePerms] = useState<RolePermissions>({});
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const data = await FeedbackApi.getAll();
-        setFeedback(data);
-      } catch (e) {
-        console.error(e);
-        notify("Failed to load feedback.", "error");
-      } finally {
-        setLoading(false);
-      }
-    })();
-  }, [notify]);
+  const [editingUserId, setEditingUserId] = useState<string | null>(null);
+  const [editingUserPerms, setEditingUserPerms] = useState<RolePermissions>({});
 
   // Load current user role and assignable roles (for superadmin dropdown)
   useEffect(() => {
@@ -72,30 +65,9 @@ function UserManagement() {
     })();
   }, []);
 
-  const formatDate = (iso: string) => {
-    return new Date(iso).toLocaleString();
-  };
-
   const formatDateShort = (iso: string) => {
     return new Date(iso).toLocaleDateString();
   };
-
-  const getUserName = (fb: FeedbackApi.FeedbackItem) => {
-    const u = fb.user;
-    if (!u) return "Unknown";
-    if (u.firstName && u.lastName) return `${u.firstName} ${u.lastName}`;
-    return u.username || u.email || "Unknown";
-  };
-
-  const filteredFeedback = feedback.filter((fb) => {
-    if (ratingFilter !== "all" && fb.rating !== Number(ratingFilter)) return false;
-    return true;
-  });
-
-  const averageRating =
-    filteredFeedback.length === 0
-      ? 0
-      : filteredFeedback.reduce((sum, fb) => sum + fb.rating, 0) / filteredFeedback.length;
 
   const handleManageUsers = async () => {
     if (!showUserList) {
@@ -131,7 +103,7 @@ function UserManagement() {
 
   const handleRoleChange = async (userId: string, newRole: string) => {
     try {
-      await UsersApi.updateUserRole(userId, newRole as 'user' | 'admin');
+      await UsersApi.updateUserRole(userId, newRole);
       notify(`User role updated to ${newRole}`, "success");
       setUsers(users.map(user =>
         user._id === userId ? { ...user, role: newRole } : user
@@ -178,6 +150,11 @@ function UserManagement() {
         manageHousekeeping: true,
         manageUsers: true,
         viewReports: true,
+        viewCalendar: true,
+        viewRevenue: true,
+        viewActivityLogs: true,
+        manageBackup: true,
+        manageSettings: true,
       });
       await loadRoles();
     } catch (e) {
@@ -186,16 +163,30 @@ function UserManagement() {
     }
   };
 
-  const handleUpdateRole = async (roleId: string, permissions: RolePermissions) => {
+  const handleEditUserPermissions = (user: UsersApi.User) => {
+    setEditingUserId(user._id);
+    setEditingUserPerms(user.adminPermissions || {});
+  };
+
+  const handleSaveUserPermissions = async () => {
+    if (!editingUserId) return;
     try {
-      await RolesApi.updateRole(roleId, { permissions });
-      notify("Role updated.", "success");
-      setEditingRoleId(null);
-      await loadRoles();
+      await UsersApi.updateAdminPermissions(editingUserId, editingUserPerms);
+      notify("User permissions updated.", "success");
+      setEditingUserId(null);
+      setEditingUserPerms({});
+      // Refresh users
+      const data = await UsersApi.getAllUsers();
+      setUsers(data);
     } catch (e) {
       console.error(e);
-      notify((e as Error).message || "Failed to update role.", "error");
+      notify((e as Error).message || "Failed to update user permissions.", "error");
     }
+  };
+
+  const handleCancelEditPermissions = () => {
+    setEditingUserId(null);
+    setEditingUserPerms({});
   };
 
   const handleDeleteRole = async (roleId: string, name: string) => {
@@ -207,6 +198,19 @@ function UserManagement() {
     } catch (e) {
       console.error(e);
       notify((e as Error).message || "Failed to delete role.", "error");
+    }
+  };
+
+  const handleUpdateRole = async (roleId: string, permissions: RolePermissions) => {
+    try {
+      await RolesApi.updateRole(roleId, { permissions });
+      notify("Role updated.", "success");
+      setEditingRoleId(null);
+      setEditRolePerms({});
+      await loadRoles();
+    } catch (e) {
+      console.error(e);
+      notify((e as Error).message || "Failed to update role.", "error");
     }
   };
 
@@ -226,6 +230,11 @@ function UserManagement() {
           <div className="card">
             <h2>Create role</h2>
             <p>Add a new role and set its permissions. Then assign it to users in the table below.</p>
+            <div style={{ marginTop: "0.75rem", marginBottom: "0.75rem" }}>
+              <button className="btn primary" type="button" onClick={handleManageRoles}>
+                {showRoles ? "Hide Roles" : "Manage Roles"}
+              </button>
+            </div>
             <form onSubmit={handleCreateRole} style={{ marginTop: "0.75rem" }}>
               <label style={{ display: "block", marginBottom: "0.5rem" }}>
                 Role name
@@ -256,43 +265,8 @@ function UserManagement() {
         )}
         <div className="card">
           <h2>Feedback & Reviews</h2>
-          <p>View feedback and reviews submitted by users about their stay.</p>
-          <p>
-            Total feedback: <strong>{filteredFeedback.length}</strong>
-          </p>
-          {filteredFeedback.length > 0 && (
-            <div
-              style={{
-                marginTop: "8px",
-                display: "flex",
-                alignItems: "center",
-                gap: "8px",
-              }}
-            >
-              <StarRating rating={averageRating} readonly size="medium" />
-              <span>
-                <strong>{averageRating.toFixed(1)}</strong>/5 ({filteredFeedback.length} review
-                {filteredFeedback.length !== 1 ? "s" : ""})
-              </span>
-            </div>
-          )}
-          <div className="filter-row">
-            <label>
-              Filter by rating:&nbsp;
-              <select
-                className="input"
-                value={ratingFilter}
-                onChange={(e) => setRatingFilter(e.target.value)}
-              >
-                <option value="all">All ratings</option>
-                <option value="5">5 - Excellent</option>
-                <option value="4">4 - Good</option>
-                <option value="3">3 - Average</option>
-                <option value="2">2 - Poor</option>
-                <option value="1">1 - Very Poor</option>
-              </select>
-            </label>
-          </div>
+          <p>Feedback management has moved to a dedicated module where admins can respond directly.</p>
+          <Link to="/admin/feedback" className="btn primary">Go to Feedback Management</Link>
         </div>
       </section>
 
@@ -310,11 +284,9 @@ function UserManagement() {
                 <thead>
                   <tr>
                     <th>Role</th>
-                    <th>Bookings</th>
-                    <th>Rooms</th>
-                    <th>Housekeeping</th>
-                    <th>Users</th>
-                    <th>Reports</th>
+                    {PERM_LABELS.map(({ key, label }) => (
+                      <th key={key}>{label}</th>
+                    ))}
                     {isSuperadmin && <th>Actions</th>}
                   </tr>
                 </thead>
@@ -347,11 +319,9 @@ function UserManagement() {
                         </>
                       ) : (
                         <>
-                          <td>{role.permissions.manageBookings !== false ? "✓" : "—"}</td>
-                          <td>{role.permissions.manageRooms !== false ? "✓" : "—"}</td>
-                          <td>{role.permissions.manageHousekeeping !== false ? "✓" : "—"}</td>
-                          <td>{role.permissions.manageUsers !== false ? "✓" : "—"}</td>
-                          <td>{role.permissions.viewReports !== false ? "✓" : "—"}</td>
+                          {PERM_LABELS.map(({ key }) => (
+                            <td key={key}>{role.permissions[key] !== false ? "✓" : "—"}</td>
+                          ))}
                           {isSuperadmin && (
                             <td>
                               {!role.isSystem && (
@@ -416,7 +386,7 @@ function UserManagement() {
                         <span 
                           className="status-badge"
                           style={{ 
-                            backgroundColor: user.role === 'admin' ? '#ef4444' : user.role === 'superadmin' ? '#0f172a' : '#10b981',
+                            backgroundColor: user.role === 'admin' ? '#ef4444' : user.role === 'superadmin' ? '#0f172a' : user.role === 'user' ? '#10b981' : '#3b82f6',
                             color: 'white'
                           }}
                         >
@@ -468,6 +438,16 @@ function UserManagement() {
                                 <option key={r.name} value={r.name}>{r.label}</option>
                               ))}
                             </select>
+                            {user.role === 'admin' && currentUserRole === 'superadmin' && (
+                              <button
+                                type="button"
+                                className="btn-view"
+                                style={{ fontSize: '12px', padding: '4px 8px' }}
+                                onClick={() => handleEditUserPermissions(user)}
+                              >
+                                Edit Permissions
+                              </button>
+                            )}
                             <Link
                               to={`/admin/bookings?user=${encodeURIComponent(user.firstName + ' ' + user.lastName)}`}
                               className="btn-view"
@@ -488,49 +468,41 @@ function UserManagement() {
         </section>
       )}
 
-      <section className="table-section">
-        {loading ? (
-          <p>Loading feedback...</p>
-        ) : filteredFeedback.length === 0 ? (
-          <p>No feedback has been submitted yet.</p>
-        ) : (
-          <div className="table-container">
-            <table className="bookings-table">
-              <thead>
-                <tr>
-                  <th>User</th>
-                  <th>Email</th>
-                  <th>Rating</th>
-                  <th>Comment</th>
-                  <th>Submitted At</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredFeedback.map((fb) => {
-                  const name = getUserName(fb);
-                  return (
-                  <tr key={fb._id}>
-                    <td>
-                      <Link
-                        to={`/admin/bookings?user=${encodeURIComponent(name)}`}
-                        className="link"
-                      >
-                        {name}
-                      </Link>
-                    </td>
-                    <td>{fb.user?.email || "—"}</td>
-                    <td>
-                      <StarRating rating={fb.rating} readonly size="small" />
-                    </td>
-                    <td>{fb.comment}</td>
-                    <td>{formatDate(fb.createdAt)}</td>
-                  </tr>
-                );})}
-              </tbody>
-            </table>
+      {editingUserId && (
+        <section className="table-section">
+          <h3>Edit User Permissions</h3>
+          <div className="permissions-grid">
+            {PERM_LABELS.map(({ key, label }) => (
+              <label key={key} className="permission-checkbox">
+                <input
+                  type="checkbox"
+                  checked={editingUserPerms[key] || false}
+                  onChange={(e) => setEditingUserPerms(togglePerm(editingUserPerms, key, e.target.checked))}
+                />
+                {label}
+              </label>
+            ))}
           </div>
-        )}
-      </section>
+          <div style={{ marginTop: '16px' }}>
+            <button
+              type="button"
+              className="btn-accept"
+              onClick={handleSaveUserPermissions}
+            >
+              Save Permissions
+            </button>
+            <button
+              type="button"
+              className="btn-decline"
+              style={{ marginLeft: '8px' }}
+              onClick={handleCancelEditPermissions}
+            >
+              Cancel
+            </button>
+          </div>
+        </section>
+      )}
+
     </AdminLayout>
   );
 }

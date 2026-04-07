@@ -30,6 +30,27 @@ interface HKSummaryCounts {
   'in-progress': number;
 }
 
+interface HKHistoryDetails {
+  roomNumber?: string;
+  previous?: {
+    housekeepingStatus?: HKStatus;
+    assignedHousekeeper?: string;
+  };
+  current?: {
+    housekeepingStatus?: HKStatus;
+    assignedHousekeeper?: string;
+  };
+  changedFields?: string[];
+}
+
+interface HKHistoryItem {
+  _id: string;
+  actorEmail?: string;
+  actorRole?: string;
+  details?: HKHistoryDetails;
+  createdAt: string;
+}
+
 function Housekeeping() {
   const { notify } = useNotifications();
   const [rooms, setRooms] = useState<HKRoom[]>([]);
@@ -39,10 +60,34 @@ function Housekeeping() {
   const [localAssigned, setLocalAssigned] = useState<Record<string, string>>({});
   const [isEditingAssigned, setIsEditingAssigned] = useState<Record<string, boolean>>({});
   const [summaryCounts, setSummaryCounts] = useState<HKSummaryCounts | null>(null);
+  const [history, setHistory] = useState<HKHistoryItem[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
 
   useEffect(() => {
     fetchHK();
   }, []);
+
+  const fetchHistory = async () => {
+    setHistoryLoading(true);
+    setHistoryError('');
+    try {
+      const res = await fetch(`${API_BASE_URL}/rooms/housekeeping/history?limit=12`, {
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setHistory(Array.isArray(data.data) ? data.data : []);
+      } else {
+        setHistoryError(data.message || 'Failed to load housekeeping history');
+      }
+    } catch (e) {
+      console.error(e);
+      setHistoryError('Error loading housekeeping history');
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
 
   const fetchHK = async () => {
     setLoading(true);
@@ -80,6 +125,7 @@ function Housekeeping() {
         });
         setLocalAssigned(initialAssigned);
         setIsEditingAssigned(initialEditing);
+        await fetchHistory();
       } else {
         setMessage(data.message || "Failed to load housekeeping data");
       }
@@ -152,6 +198,7 @@ function Housekeeping() {
         notify('Housekeeper assigned', 'success');
         // Update local state only; avoid immediate full refetch while typing
         setRooms(prev => prev.map(r => r._id === roomId ? { ...r, assignedHousekeeper } : r));
+        await fetchHistory();
       } else {
         const msg = data.message || 'Failed to assign housekeeper';
         setMessage(msg);
@@ -220,6 +267,33 @@ function Housekeeping() {
     { value: 'in-progress', label: 'In Progress' },
     { value: 'clean', label: 'Clean' },
   ];
+
+  const formatHistoryActor = (entry: HKHistoryItem) => {
+    const actor = entry.actorEmail || 'Unknown';
+    return entry.actorRole ? `${actor} (${entry.actorRole})` : actor;
+  };
+
+  const formatHistoryChanges = (entry: HKHistoryItem) => {
+    const details = entry.details;
+    if (!details) return 'Housekeeping details updated';
+
+    const changed = new Set(details.changedFields || []);
+    const updates: string[] = [];
+
+    const previousStatus = details.previous?.housekeepingStatus;
+    const currentStatus = details.current?.housekeepingStatus;
+    if (changed.has('housekeepingStatus') && previousStatus && currentStatus) {
+      updates.push(`Status: ${previousStatus} -> ${currentStatus}`);
+    }
+
+    const previousAssigned = details.previous?.assignedHousekeeper?.trim() || 'Unassigned';
+    const currentAssigned = details.current?.assignedHousekeeper?.trim() || 'Unassigned';
+    if (changed.has('assignedHousekeeper') && previousAssigned !== currentAssigned) {
+      updates.push(`Assigned: ${previousAssigned} -> ${currentAssigned}`);
+    }
+
+    return updates.length > 0 ? updates.join(' | ') : 'Housekeeping details updated';
+  };
 
   return (
     <AdminLayout pageTitle="Housekeeping">
@@ -473,6 +547,72 @@ function Housekeeping() {
             </div>
           </AdminTableContainer>
         )}
+
+        <div className="mt-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-semibold text-gray-800">Housekeeping History</h3>
+            <button
+              onClick={fetchHistory}
+              className="flex items-center gap-2 px-3 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              <Icon icon={FiRefreshCw} className={`${historyLoading ? 'animate-spin' : ''}`} />
+              Refresh History
+            </button>
+          </div>
+
+          {historyError && (
+            <div className="mb-4 p-3 rounded-lg bg-red-100 text-red-700 border border-red-200">
+              {historyError}
+            </div>
+          )}
+
+          {historyLoading ? (
+            <div className="text-sm text-gray-500">Loading housekeeping history...</div>
+          ) : history.length === 0 ? (
+            <div className="text-sm text-gray-500 bg-white border border-gray-200 rounded-lg p-4">
+              No housekeeping history available yet.
+            </div>
+          ) : (
+            <AdminTableContainer>
+              <table className="bookings-table">
+                <thead>
+                  <tr>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Time
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Room
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Updated By
+                    </th>
+                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                      Changes
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {history.map((entry) => (
+                    <tr key={entry._id}>
+                      <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-700">
+                        {new Date(entry.createdAt).toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-700">
+                        {entry.details?.roomNumber ? `Room ${entry.details.roomNumber}` : '-'}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-700">
+                        {formatHistoryActor(entry)}
+                      </td>
+                      <td className="px-4 py-3 text-sm text-gray-700">
+                        {formatHistoryChanges(entry)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </AdminTableContainer>
+          )}
+        </div>
       </div>
     </AdminLayout>
   );

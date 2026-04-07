@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import "../../styles/main.css";
 import UserLayout from "../../components/UserLayout";
+import { API_BASE_URL } from "../../config/api";
 
 function UserDashboard() {
   const [loading, setLoading] = useState(true);
@@ -21,7 +22,7 @@ function UserDashboard() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("http://localhost:5000/me", {
+        const res = await fetch(`${API_BASE_URL}/me`, {
           credentials: "include",
         });
         if (!cancelled && res.ok) {

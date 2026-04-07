@@ -15,6 +15,7 @@ import AdminTableContainer from "../../components/admin/AdminTableContainer";
 import Swal from "sweetalert2";
 import { confirmDialog, successAlert, errorAlert } from "../../utils/adminSwal";
 import { alerts, showSuccess, showError } from "../../utils/alerts";
+import { API_BASE_URL } from "../../config/api";
 
 function Bookings() {
   const { notify } = useNotifications();
@@ -34,6 +35,22 @@ function Bookings() {
   const [roomCondition, setRoomCondition] = useState<"excellent" | "good" | "fair" | "poor" | "damaged">("good");
   const [userFilter, setUserFilter] = useState<string | null>(null);
   const [showWalkInModal, setShowWalkInModal] = useState(false);
+  const [paymentAction, setPaymentAction] = useState<{ bookingId: string; status: "pending" | "paid" | "refunded" } | null>(null);
+  const [checkInSubmitting, setCheckInSubmitting] = useState(false);
+  const [checkOutSubmitting, setCheckOutSubmitting] = useState(false);
+
+  const formatLocalDateInput = (date: Date) => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  };
+
+  const formatDateInput = (dateString: string) => {
+    const d = new Date(dateString);
+    if (Number.isNaN(d.getTime())) return "";
+    return formatLocalDateInput(d);
+  };
 
   useEffect(() => {
     fetchBookings();
@@ -87,6 +104,8 @@ function Bookings() {
   };
 
   const checkInBooking = async (bookingId: string) => {
+    if (checkInSubmitting) return;
+    setCheckInSubmitting(true);
     try {
       const body: any = {};
       if (checkInNotes) body.checkinNotes = checkInNotes;
@@ -124,10 +143,14 @@ function Bookings() {
       console.error("Error checking in guest:", error);
       const message = error instanceof Error ? error.message : "Error checking in guest";
       showError("Check-in Failed", message);
+    } finally {
+      setCheckInSubmitting(false);
     }
   };
 
   const checkOutBooking = async (bookingId: string) => {
+    if (checkOutSubmitting) return;
+    setCheckOutSubmitting(true);
     try {
       const body: any = {};
       if (checkOutNotes) body.checkoutNotes = checkOutNotes;
@@ -176,12 +199,14 @@ function Bookings() {
     } catch (error) {
       console.error("Error checking out guest:", error);
       showError("Check-out Failed", "Error checking out guest");
+    } finally {
+      setCheckOutSubmitting(false);
     }
   };
 
   const createSampleRooms = async () => {
     try {
-      const response = await fetch("http://localhost:5000/rooms/sample", {
+      const response = await fetch(`${API_BASE_URL}/rooms/sample`, {
         method: "POST",
         credentials: "include",
       });
@@ -207,6 +232,102 @@ function Bookings() {
     }
   };
 
+  const editBooking = async (booking: AdminBooking) => {
+    try {
+      const roomsRes = await fetch(`${API_BASE_URL}/rooms/admin`, { credentials: "include" });
+      const roomsJson = await roomsRes.json().catch(() => ({}));
+      const rooms = (roomsJson as any).data || [];
+
+      if (!roomsRes.ok || !Array.isArray(rooms) || rooms.length === 0) {
+        throw new Error((roomsJson as any).message || "Failed to load rooms for editing");
+      }
+
+      const roomOptions = rooms
+        .map((r: any) => `<option value="${r._id}">Room ${r.roomNumber} - ${r.roomType} (P${r.price}/night)</option>`)
+        .join("");
+      const todayInput = formatLocalDateInput(new Date());
+
+      const result = await Swal.fire({
+        title: "Edit Reservation",
+        width: 700,
+        html: `
+          <div style="display:grid;gap:12px;text-align:left;">
+            <label>Room</label>
+            <select id="edit-room" class="swal2-select" style="width:100%;">${roomOptions}</select>
+            <label>Guest Name</label>
+            <input id="edit-guest" class="swal2-input" value="${(booking.guestName || booking.user.username || "").replace(/\"/g, "&quot;")}" />
+            <label>Contact Number</label>
+            <input id="edit-contact" class="swal2-input" value="${(booking.contactNumber || "").replace(/\"/g, "&quot;")}" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div>
+                <label>Check-in Date</label>
+                <input id="edit-checkin" type="date" min="${todayInput}" class="swal2-input" value="${formatDateInput(booking.checkInDate)}" />
+              </div>
+              <div>
+                <label>Check-out Date</label>
+                <input id="edit-checkout" type="date" min="${todayInput}" class="swal2-input" value="${formatDateInput(booking.checkOutDate)}" />
+              </div>
+            </div>
+            <label>Number of Guests</label>
+            <input id="edit-guests" type="number" min="1" class="swal2-input" value="${booking.numberOfGuests}" />
+            <label>Special Requests (optional)</label>
+            <textarea id="edit-requests" class="swal2-textarea">${(booking.specialRequests || "").replace(/\"/g, "&quot;")}</textarea>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: "Save Changes",
+        didOpen: () => {
+          const roomSelect = document.getElementById("edit-room") as HTMLSelectElement | null;
+          if (roomSelect) roomSelect.value = booking.room?._id || "";
+        },
+        preConfirm: () => {
+          const roomId = (document.getElementById("edit-room") as HTMLSelectElement | null)?.value || "";
+          const guestName = (document.getElementById("edit-guest") as HTMLInputElement | null)?.value?.trim() || "";
+          const contactNumber = (document.getElementById("edit-contact") as HTMLInputElement | null)?.value?.trim() || "";
+          const checkInDate = (document.getElementById("edit-checkin") as HTMLInputElement | null)?.value || "";
+          const checkOutDate = (document.getElementById("edit-checkout") as HTMLInputElement | null)?.value || "";
+          const numberOfGuestsRaw = (document.getElementById("edit-guests") as HTMLInputElement | null)?.value || "1";
+          const specialRequests = (document.getElementById("edit-requests") as HTMLTextAreaElement | null)?.value?.trim() || undefined;
+          const numberOfGuests = parseInt(numberOfGuestsRaw, 10);
+
+          if (!roomId || !guestName || !contactNumber || !checkInDate || !checkOutDate || !Number.isFinite(numberOfGuests) || numberOfGuests < 1) {
+            Swal.showValidationMessage("Please complete all required fields");
+            return;
+          }
+
+          if (checkInDate < todayInput || checkOutDate < todayInput) {
+            Swal.showValidationMessage("Past dates are not allowed");
+            return;
+          }
+
+          if (checkOutDate <= checkInDate) {
+            Swal.showValidationMessage("Check-out date must be after check-in date");
+            return;
+          }
+
+          return {
+            roomId,
+            guestName,
+            contactNumber,
+            checkInDate,
+            checkOutDate,
+            numberOfGuests,
+            specialRequests,
+          } as BookingsApi.UpdateBookingPayload;
+        },
+      });
+
+      if (!result.isConfirmed || !result.value) return;
+
+      await BookingsApi.updateBooking(booking._id, result.value);
+      await fetchBookings();
+      await showSuccess("Reservation Updated", "Booking details were updated successfully.");
+    } catch (error) {
+      console.error("Error editing booking:", error);
+      showError("Update Failed", error instanceof Error ? error.message : "Failed to update reservation");
+    }
+  };
+
   const filteredBookings = bookings.filter(booking => {
     if (filter !== "all" && booking.status !== filter) return false;
     if (userFilter) {
@@ -217,6 +338,7 @@ function Bookings() {
   });
 
   const updatePaymentStatus = async (bookingId: string, paymentStatus: "pending" | "paid" | "refunded") => {
+    if (paymentAction) return;
     try {
       let options: { paymentMethod?: BookingsApi.PaymentMethod; transactionId?: string } | undefined;
       if (paymentStatus === "paid") {
@@ -259,6 +381,7 @@ function Bookings() {
         options = result.value;
       }
 
+      setPaymentAction({ bookingId, status: paymentStatus });
       await BookingsApi.updatePayment(bookingId, paymentStatus as BookingsApi.PaymentStatus, options);
         await fetchBookings();
         if (selectedBooking && selectedBooking._id === bookingId) {
@@ -277,6 +400,8 @@ function Bookings() {
     } catch (error) {
       console.error("Error updating payment status:", error);
       showError("Update Failed", "Error updating payment status");
+    } finally {
+      setPaymentAction(null);
     }
   };
 
@@ -534,6 +659,22 @@ function Bookings() {
                         </>
                       )}
                       {booking.status === "confirmed" && (
+                        <button
+                          className="btn-view"
+                          onClick={() => editBooking(booking)}
+                        >
+                          Edit
+                        </button>
+                      )}
+                      {booking.status === "pending" && (
+                        <button
+                          className="btn-view"
+                          onClick={() => editBooking(booking)}
+                        >
+                          Edit
+                        </button>
+                      )}
+                      {booking.status === "confirmed" && (
                         <button 
                           className="btn-checkin"
                           onClick={() => {
@@ -587,6 +728,8 @@ function Bookings() {
           adminNotes={adminNotes}
           setAdminNotes={setAdminNotes}
           updatePaymentStatus={updatePaymentStatus}
+          isPaymentUpdating={!!paymentAction && paymentAction.bookingId === selectedBooking._id}
+          paymentUpdatingStatus={paymentAction?.bookingId === selectedBooking._id ? paymentAction.status : null}
           updateBookingStatus={updateBookingStatus}
           onClose={() => {
             setShowModal(false);
@@ -603,10 +746,13 @@ function Bookings() {
           formatDate={formatDate}
           paymentStatus={selectedBooking.paymentStatus}
           updatePaymentStatus={updatePaymentStatus}
+          isPaymentUpdating={!!paymentAction && paymentAction.bookingId === selectedBooking._id}
+          paymentUpdatingStatus={paymentAction?.bookingId === selectedBooking._id ? paymentAction.status : null}
           checkInNotes={checkInNotes}
           setCheckInNotes={setCheckInNotes}
           checkInAdditionalCharges={checkInAdditionalCharges}
           setCheckInAdditionalCharges={setCheckInAdditionalCharges}
+          isSubmitting={checkInSubmitting}
           onConfirm={() => checkInBooking(selectedBooking._id)}
           onClose={() => {
             setShowCheckInModal(false);
@@ -628,6 +774,7 @@ function Bookings() {
           setCheckOutNotes={setCheckOutNotes}
           checkOutAdditionalCharges={checkOutAdditionalCharges}
           setCheckOutAdditionalCharges={setCheckOutAdditionalCharges}
+          isSubmitting={checkOutSubmitting}
           onConfirm={() => checkOutBooking(selectedBooking._id)}
           onClose={() => {
             setShowCheckOutModal(false);

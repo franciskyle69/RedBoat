@@ -56,7 +56,7 @@ export class BookingController {
     try {
       const payload = req.user!;
 
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -308,7 +308,7 @@ export class BookingController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -530,7 +530,7 @@ export class BookingController {
   static async approveCancellation(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (payload.role !== 'admin' && payload.role !== 'superadmin') {
+      if (payload.role === 'user') {
         return res.status(403).json({ message: 'Admin access required' });
       }
 
@@ -588,7 +588,7 @@ export class BookingController {
   static async declineCancellation(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (payload.role !== 'admin' && payload.role !== 'superadmin') {
+      if (payload.role === 'user') {
         return res.status(403).json({ message: 'Admin access required' });
       }
 
@@ -651,7 +651,7 @@ export class BookingController {
       const { checkinNotes, additionalCharges } = req.body as { checkinNotes?: string; additionalCharges?: number };
       
       // Step 1: Verify admin authorization
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ 
           message: "Admin access required",
           details: "Only administrators can perform check-in operations"
@@ -969,7 +969,7 @@ export class BookingController {
       };
       
       // Step 1: Verify admin authorization
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ 
           message: "Admin access required",
           details: "Only administrators can perform check-out operations"
@@ -1281,9 +1281,10 @@ export class BookingController {
         return res.status(404).json({ message: "Booking not found" });
       }
 
-      // Check if user owns the booking or is admin/superadmin
+      // Check if user owns the booking or has admin-like role.
+      // RBAC middleware already enforces module permissions before this handler.
       const isOwner = booking.user.toString() === payload.sub;
-      const isAdmin = payload.role === "admin" || payload.role === "superadmin";
+      const isAdmin = payload.role !== "user";
 
       if (!isOwner && !isAdmin) {
         return res.status(403).json({ 

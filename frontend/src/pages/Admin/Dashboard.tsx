@@ -43,7 +43,8 @@ function AdminDashboard() {
   }, []);
 
   useEffect(() => {
-    if (userRole !== "admin" && userRole !== "superadmin") return;
+    const isAdminLike = userRole === "admin" || userRole === "superadmin" || (!!userRole && userRole !== "user");
+    if (!isAdminLike) return;
     let cancelled = false;
     (async () => {
       try {
@@ -64,7 +65,7 @@ function AdminDashboard() {
   }, [userRole]);
 
   if (loading) return <div className="admin-loading">Loading...</div>;
-  const isAdminLike = userRole === "admin" || userRole === "superadmin";
+  const isAdminLike = userRole === "admin" || userRole === "superadmin" || (!!userRole && userRole !== "user");
   if (!isAdminLike) return <Navigate to="/dashboard" replace />;
   const occupied = dashboard?.overview?.occupiedToday ?? 0;
   const totalRooms = dashboard?.overview?.totalRooms ?? 0;

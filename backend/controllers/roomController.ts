@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { Room } from '../models/Room';
 import { Booking } from '../models/Booking';
 import { RoomReview } from '../models/RoomReview';
+import { ActivityLog } from '../models/ActivityLog';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { uploadMultipleToCloudinary, deleteFromCloudinary, extractPublicIdFromUrl } from '../services/cloudinaryService';
 import { logActivity } from '../services/activityLogService';
@@ -54,7 +55,7 @@ export class RoomController {
   static async updateRoomImages(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (!payload || (payload.role !== "admin" && payload.role !== "superadmin")) {
+      if (!payload || payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -287,7 +288,7 @@ export class RoomController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -394,7 +395,7 @@ export class RoomController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -479,7 +480,7 @@ export class RoomController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -523,7 +524,7 @@ export class RoomController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -539,7 +540,7 @@ export class RoomController {
   static async getHousekeepingOverview(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -560,11 +561,50 @@ export class RoomController {
     }
   }
 
+  // Get housekeeping update history (admin only)
+  static async getHousekeepingHistory(req: AuthenticatedRequest, res: Response) {
+    try {
+      const payload = req.user!;
+      if (payload.role === "user") {
+        return res.status(403).json({ message: "Admin access required" });
+      }
+
+      const { page = '1', limit = '20', roomId } = req.query as Record<string, string | undefined>;
+
+      const pageNum = Math.max(parseInt(page, 10) || 1, 1);
+      const limitNum = Math.min(Math.max(parseInt(limit, 10) || 20, 1), 100);
+      const skip = (pageNum - 1) * limitNum;
+
+      const filter: any = { action: 'update_housekeeping' };
+      if (roomId) {
+        filter.resourceId = roomId;
+      }
+
+      const [items, total] = await Promise.all([
+        ActivityLog.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limitNum).lean(),
+        ActivityLog.countDocuments(filter),
+      ]);
+
+      return res.json({
+        data: items,
+        pagination: {
+          page: pageNum,
+          limit: limitNum,
+          total,
+          pages: Math.ceil(total / limitNum) || 1,
+        },
+      });
+    } catch (err) {
+      console.error('Housekeeping history fetch error:', err);
+      return res.status(500).json({ message: 'Server error' });
+    }
+  }
+
   // Update housekeeping status for a room (admin only)
   static async updateHousekeepingStatus(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -574,10 +614,17 @@ export class RoomController {
         assignedHousekeeper?: string;
       };
 
+      if (housekeepingStatus === undefined && assignedHousekeeper === undefined) {
+        return res.status(400).json({ message: "Provide housekeepingStatus or assignedHousekeeper" });
+      }
+
       const room = await Room.findById(roomId);
       if (!room) {
         return res.status(404).json({ message: "Room not found" });
       }
+
+      const previousStatus = (room as any).housekeepingStatus || 'clean';
+      const previousAssignee = (room as any).assignedHousekeeper || '';
 
       const validStatuses = ['clean', 'dirty', 'in-progress'];
       if (
@@ -599,11 +646,29 @@ export class RoomController {
       room.updatedAt = new Date();
 
       const updated = await room.save();
+
+      const currentStatus = (updated as any).housekeepingStatus || 'clean';
+      const currentAssignee = (updated as any).assignedHousekeeper || '';
+      const changedFields: string[] = [];
+      if (previousStatus !== currentStatus) changedFields.push('housekeepingStatus');
+      if (previousAssignee !== currentAssignee) changedFields.push('assignedHousekeeper');
+
       await logActivity(req, {
         action: 'update_housekeeping',
-        resource: 'room',
+        resource: 'housekeeping',
         resourceId: roomId,
-        details: { housekeepingStatus, assignedHousekeeper }
+        details: {
+          roomNumber: (updated as any).roomNumber,
+          previous: {
+            housekeepingStatus: previousStatus,
+            assignedHousekeeper: previousAssignee,
+          },
+          current: {
+            housekeepingStatus: currentStatus,
+            assignedHousekeeper: currentAssignee,
+          },
+          changedFields,
+        },
       });
       res.json({ message: "Housekeeping status updated", data: updated });
     } catch (err) {
@@ -617,7 +682,7 @@ export class RoomController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 

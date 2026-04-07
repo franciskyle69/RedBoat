@@ -35,7 +35,11 @@ ac.grant('admin')
   // Reports
   .readAny('report')
   // Activity logs
-  .readAny('activity');
+  .readAny('activity')
+  .deleteAny('activity')
+  // Feedback management
+  .readAny('feedback')
+  .updateAny('feedback');
 
 // Superadmin inherits all admin permissions and can be treated as full system owner
 ac.grant('superadmin')

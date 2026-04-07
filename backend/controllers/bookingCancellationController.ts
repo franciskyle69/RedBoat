@@ -109,7 +109,7 @@ export class BookingCancellationController {
   static async approveCancellation(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (payload.role !== 'admin' && payload.role !== 'superadmin') {
+      if (payload.role === 'user') {
         return res.status(403).json({ message: 'Admin access required' });
       }
 
@@ -167,7 +167,7 @@ export class BookingCancellationController {
   static async declineCancellation(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (payload.role !== 'admin' && payload.role !== 'superadmin') {
+      if (payload.role === 'user') {
         return res.status(403).json({ message: 'Admin access required' });
       }
 

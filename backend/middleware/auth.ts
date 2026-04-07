@@ -41,7 +41,9 @@ export function requireRole(role: 'user' | 'admin' | 'superadmin') {
     try {
       const userRole = req.user?.role;
       if (!userRole) return res.status(401).json({ message: "Unauthorized" });
-      if (userRole !== role && userRole !== 'admin' && userRole !== 'superadmin') {
+      // Allow: exact match, admin, superadmin, or custom roles (checked by RBAC)
+      if (userRole !== role && userRole !== 'admin' && userRole !== 'superadmin' && role === 'user') {
+        // Only reject if requesting 'user' role and user is not user/admin/superadmin
         return res.status(403).json({ message: "Insufficient permissions" });
       }
       next();
@@ -52,11 +54,13 @@ export function requireRole(role: 'user' | 'admin' | 'superadmin') {
 }
 
 // Admin-only middleware
+// Allows: admin, superadmin, or any custom role (permissions checked by RBAC middleware)
 export function requireAdmin(req: AuthenticatedRequest, res: Response, next: NextFunction) {
   try {
     const userRole = req.user?.role;
     if (!userRole) return res.status(401).json({ message: "Unauthorized" });
-    if (userRole !== 'admin' && userRole !== 'superadmin') {
+    // Allow admin, superadmin, and custom roles (RBAC will handle permission validation)
+    if (userRole === 'user') {
       return res.status(403).json({ message: "Admin access required" });
     }
     next();

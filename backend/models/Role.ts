@@ -6,6 +6,11 @@ export interface RolePermissions {
   manageHousekeeping?: boolean;
   manageUsers?: boolean;
   viewReports?: boolean;
+  viewCalendar?: boolean;
+  viewRevenue?: boolean;
+  viewActivityLogs?: boolean;
+  manageBackup?: boolean;
+  manageSettings?: boolean;
 }
 
 export interface IRole extends Document {
@@ -24,6 +29,11 @@ const RoleSchema = new Schema<IRole>({
     manageHousekeeping: { type: Boolean, default: true },
     manageUsers: { type: Boolean, default: true },
     viewReports: { type: Boolean, default: true },
+    viewCalendar: { type: Boolean, default: true },
+    viewRevenue: { type: Boolean, default: true },
+    viewActivityLogs: { type: Boolean, default: true },
+    manageBackup: { type: Boolean, default: true },
+    manageSettings: { type: Boolean, default: true },
   },
   isSystem: { type: Boolean, default: false },
   createdAt: { type: Date, default: Date.now },

@@ -1,17 +1,39 @@
 /**
- * Seed test user and admin accounts.
+ * Seed test user, staff, and admin accounts.
  * Run from backend folder: node scripts/seed-test-accounts.js
  * (Ensure .env has MONGO_URI or MONGODB_URI set, or uses default local MongoDB.)
  *
  * Test credentials after running:
- *   User:  user@test.com  /  UserPass123!
- *   Admin: admin@test.com /  AdminPass123!
+ *   User:  user@test.com      /  UserPass123!
+ *   Staff: staffs101@test.com /  Staff@123
+ *   Admin: admin@test.com     /  AdminPass123!
  */
 require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
 const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 
 const MONGO_URI = process.env.MONGO_URI || process.env.MONGODB_URI || 'mongodb://localhost:27017/webproj';
+
+const STAFF_ROLE_PERMISSIONS = {
+  manageBookings: true,
+  manageRooms: true,
+  manageHousekeeping: true,
+  manageUsers: false,
+  viewReports: true,
+  viewCalendar: true,
+  viewRevenue: true,
+  viewActivityLogs: true,
+  manageBackup: false,
+  manageSettings: false,
+};
+
+const TEST_ROLES = [
+  {
+    name: 'staff',
+    permissions: STAFF_ROLE_PERMISSIONS,
+    isSystem: false,
+  },
+];
 
 const TEST_ACCOUNTS = [
   {
@@ -21,6 +43,15 @@ const TEST_ACCOUNTS = [
     firstName: 'Test',
     lastName: 'User',
     role: 'user',
+    isEmailVerified: true,
+  },
+  {
+    email: 'staffs101@test.com',
+    username: 'staffs101',
+    password: 'Staff@123',
+    firstName: 'Staff',
+    lastName: 'S101',
+    role: 'staff',
     isEmailVerified: true,
   },
   {
@@ -46,7 +77,25 @@ async function seed() {
     await mongoose.connect(MONGO_URI);
     console.log('Connected to MongoDB');
 
+    const rolesCollection = mongoose.connection.db.collection('roles');
     const usersCollection = mongoose.connection.db.collection('users');
+
+    for (const role of TEST_ROLES) {
+      const doc = {
+        ...role,
+        updatedAt: new Date(),
+        createdAt: new Date(),
+      };
+
+      const result = await rolesCollection.updateOne(
+        { name: role.name },
+        { $set: doc },
+        { upsert: true }
+      );
+
+      const action = result.upsertedCount ? 'Created' : 'Updated';
+      console.log(`${action} role: ${role.name}`);
+    }
 
     for (const account of TEST_ACCOUNTS) {
       const { password, ...rest } = account;
@@ -73,6 +122,7 @@ async function seed() {
 
     console.log('\nDone. Test credentials:');
     console.log('  User:  user@test.com  /  UserPass123!');
+    console.log('  Staff: staffs101@test.com / Staff@123');
     console.log('  Admin: admin@test.com /  AdminPass123!');
   } catch (err) {
     console.error('Seed failed:', err);

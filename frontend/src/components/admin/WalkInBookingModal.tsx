@@ -102,6 +102,9 @@ export default function WalkInBookingModal({
     return baseAmount + extraPersonCharge;
   };
 
+  const sanitizeGuestName = (value: string) => value.replace(/[^A-Za-z\s.'-]/g, "");
+  const sanitizeContactNumber = (value: string) => value.replace(/\D/g, "");
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -110,12 +113,21 @@ export default function WalkInBookingModal({
       return;
     }
 
+    const nameTrimmed = formData.guestName.trim();
+    const contactTrimmed = formData.contactNumber.trim();
+    if (!/^[A-Za-z\s.'-]+$/.test(nameTrimmed)) {
+      return;
+    }
+    if (!/^\d+$/.test(contactTrimmed)) {
+      return;
+    }
+
     setSubmitting(true);
     try {
       await onSubmit({
         roomId: formData.roomId,
-        guestName: formData.guestName,
-        contactNumber: formData.contactNumber,
+        guestName: nameTrimmed,
+        contactNumber: contactTrimmed,
         checkInDate: formData.checkInDate,
         checkOutDate: formData.checkOutDate,
         numberOfGuests: formData.numberOfGuests,
@@ -167,8 +179,11 @@ export default function WalkInBookingModal({
                 <input
                   type="text"
                   value={formData.guestName}
-                  onChange={(e) => setFormData({ ...formData, guestName: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, guestName: sanitizeGuestName(e.target.value) })}
                   placeholder="Full name of the guest"
+                  inputMode="text"
+                  autoComplete="name"
+                  pattern="^[A-Za-z\\s.'-]+$"
                   required
                 />
               </div>
@@ -178,8 +193,11 @@ export default function WalkInBookingModal({
                 <input
                   type="tel"
                   value={formData.contactNumber}
-                  onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, contactNumber: sanitizeContactNumber(e.target.value) })}
                   placeholder="09xx xxx xxxx"
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  pattern="^\\d+$"
                   required
                 />
               </div>

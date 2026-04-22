@@ -4,148 +4,311 @@
   <meta charset="UTF-8">
   <title>{{title}} - RedBoat Reports</title>
   <style>
-    body { 
-      font-family: "Arial", sans-serif; 
-      margin: 40px; 
-      color: #000; 
-      font-size: 12px; 
-      line-height: 1.4;
+    :root {
+      --brand: #0284c7;
+      --brand-soft: #0ea5e9;
+      --brand-bg: #f0f9ff;
+
+      --ink-900: #0f172a;
+      --ink-700: #334155;
+      --ink-500: #64748b;
+      --ink-400: #94a3b8;
+
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --success: #059669;
+      --warning: #d97706;
+      --danger:  #dc2626;
+      --neutral: #6b7280;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    h1, h2, h3 { 
-      color: #000; 
-      margin-bottom: 8px; 
-      font-weight: bold; 
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      margin: 40px;
+      color: var(--ink-900);
+      font-size: 12px;
+      line-height: 1.55;
+      background: var(--surface);
+      -webkit-font-smoothing: antialiased;
     }
-    .header { 
-      text-align: center; 
-      margin-bottom: 40px; 
-      border-bottom: 2px solid #0ea5e9; 
-      padding-bottom: 15px; 
+
+    h1, h2, h3 {
+      color: var(--ink-900);
+      margin: 0 0 8px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
-    .header h1 { 
-      font-size: 24px; 
-      margin: 0; 
-      color: #0ea5e9;
+
+    p { margin: 4px 0; }
+
+    /* ---------- Header ---------- */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 0 18px;
+      margin: 0 0 32px;
+      border-bottom: 2px solid var(--brand);
     }
-    .header p { 
-      margin: 4px 0; 
-      color: #444; 
+    .header > div:first-child { flex: 1 1 320px; }
+    .header h1 {
+      font-size: 26px;
+      margin: 6px 0 0;
+      color: var(--brand);
+      letter-spacing: -0.02em;
     }
+    .header p {
+      margin: 2px 0;
+      color: var(--ink-500);
+      font-size: 11.5px;
+    }
+    .header p strong {
+      color: var(--ink-700);
+      font-weight: 600;
+    }
+    .logo {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    /* ---------- Report meta ---------- */
     .report-info {
-      background: #f8fafc;
-      padding: 15px;
-      border-radius: 6px;
-      margin-bottom: 25px;
-      border-left: 4px solid #0ea5e9;
-    }
-    table { 
-      width: 100%; 
-      border-collapse: collapse; 
-      margin-top: 15px; 
-      margin-bottom: 20px;
-    }
-    th, td { 
-      border: 1px solid #ddd; 
-      padding: 10px 12px; 
-      text-align: left; 
-    }
-    th { 
-      background-color: #0ea5e9; 
-      color: white;
-      font-weight: bold; 
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    tr:nth-child(even) { 
-      background-color: #f9f9f9; 
-    }
-    tr:hover {
-      background-color: #f0f9ff;
-    }
-    .summary-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 15px;
-      margin: 15px 0;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px 24px;
+      background: var(--surface-muted);
+      padding: 16px 20px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--brand);
+      margin-bottom: 28px;
     }
-    .summary-item {
-      background: #f8fafc;
-      padding: 15px;
-      border-radius: 6px;
-      border: 1px solid #e2e8f0;
-      text-align: center;
+    .report-info p {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--ink-700);
     }
-    .summary-label {
-      font-size: 11px;
-      color: #64748b;
+    .report-info p strong {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-500);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 5px;
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
     }
-    .summary-value {
-      font-size: 18px;
-      font-weight: bold;
-      color: #0ea5e9;
-    }
+
+    /* ---------- Sections ---------- */
     .section {
-      margin-bottom: 30px;
+      margin-bottom: 32px;
       page-break-inside: avoid;
     }
     .section h3 {
-      color: #0ea5e9;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 8px;
-      margin-bottom: 15px;
+      font-size: 14px;
+      color: var(--ink-900);
+      padding: 0 0 10px;
+      margin: 0 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .footer { 
-      text-align: center; 
-      margin-top: 50px; 
-      font-size: 11px; 
-      color: #64748b; 
-      border-top: 1px solid #e2e8f0; 
-      padding-top: 15px; 
+    .section h3::before {
+      content: "";
+      display: inline-block;
+      width: 3px;
+      height: 14px;
+      background: var(--brand);
+      border-radius: 2px;
     }
-    .logo {
-      font-size: 16px;
-      font-weight: bold;
-      color: #0ea5e9;
-      margin-bottom: 5px;
+
+    /* ---------- Summary cards ---------- */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin: 4px 0 8px;
     }
-    .currency {
-      font-weight: bold;
-      color: #059669;
+    .summary-item {
+      background: var(--surface);
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      text-align: left;
     }
-    .percentage {
-      font-weight: bold;
-      color: #0ea5e9;
+    .summary-label {
+      font-size: 10px;
+      color: var(--ink-500);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      margin-bottom: 8px;
     }
-    .status-confirmed { color: #059669; }
-    .status-pending { color: #d97706; }
-    .status-cancelled { color: #dc2626; }
-    .status-checked-in { color: #0ea5e9; }
-    .status-checked-out { color: #6b7280; }
+    .summary-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-900);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .summary-value.currency { color: var(--success); }
+    .summary-value.percentage { color: var(--brand); }
+
+    /* ---------- Tables ---------- */
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 4px 0 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      font-size: 11.5px;
+    }
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    th {
+      background: var(--surface-muted);
+      color: var(--ink-500);
+      font-weight: 600;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    td { color: var(--ink-700); }
+    td strong { color: var(--ink-900); font-weight: 600; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:nth-child(even) td { background: var(--surface-muted); }
+    tbody tr:hover td { background: var(--brand-bg); }
+
+    /* Numeric columns — right align percentage & currency cells */
+    td.currency, td.percentage { text-align: right; font-variant-numeric: tabular-nums; }
+
+    /* ---------- Value emphases ---------- */
+    .currency { font-weight: 600; color: var(--success); }
+    .percentage { font-weight: 600; color: var(--brand); }
+
+    /* ---------- Status pills ---------- */
+    [class^="status-"] {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      line-height: 1.5;
+      white-space: nowrap;
+    }
+    .status-confirmed   { color: var(--success); background: #ecfdf5; }
+    .status-pending     { color: var(--warning); background: #fffbeb; }
+    .status-cancelled   { color: var(--danger);  background: #fef2f2; }
+    .status-checked-in  { color: var(--brand);   background: var(--brand-bg); }
+    .status-checked-out { color: var(--neutral); background: #f3f4f6; }
+
+    /* ---------- Insights list ---------- */
+    .section ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .section li {
+      position: relative;
+      padding: 10px 14px 10px 28px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--ink-700);
+      font-size: 11.5px;
+    }
+    .section li::before {
+      content: "";
+      position: absolute;
+      left: 12px;
+      top: 14px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--brand);
+    }
+
+    /* ---------- Footer ---------- */
+    .footer {
+      text-align: center;
+      margin-top: 48px;
+      padding-top: 18px;
+      font-size: 10.5px;
+      color: var(--ink-500);
+      border-top: 1px solid var(--border);
+    }
+    .footer p { margin: 3px 0; }
+    .footer p:first-child { color: var(--ink-700); font-weight: 600; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 640px) {
+      body { margin: 20px; }
+      .header { flex-direction: column; align-items: flex-start; }
+      .header h1 { font-size: 22px; }
+      .summary-value { font-size: 19px; }
+      th, td { padding: 9px 10px; }
+    }
+
+    /* ---------- Print ---------- */
+    @media print {
+      body { margin: 24px; }
+      .summary-item, table { box-shadow: none; }
+      tbody tr:hover td { background: inherit; }
+    }
   </style>
 </head>
 <body>
   <div class="header">
-    <div class="logo">RedBoat Hotel Management</div>
-    <h1>{{title}}</h1>
-    <p><strong>Report Period:</strong> {{formatDate startDate}} - {{formatDate endDate}}</p>
-    <p><strong>Generated:</strong> {{formatDateTime generatedAt}}</p>
+    <div>
+      <div class="logo">RedBoat Hotel Management</div>
+      <h1>{{title}}</h1>
+    </div>
+    <div>
+      <p><strong>Period:</strong> {{formatDate startDate}} – {{formatDate endDate}}</p>
+      <p><strong>Generated:</strong> {{formatDateTime generatedAt}}</p>
+    </div>
   </div>
 
   <div class="report-info">
-    <p><strong>Report Type:</strong> {{reportType}}</p>
-    <p><strong>Generated By:</strong> {{generatedBy}}</p>
-    <p><strong>Data Range:</strong> {{dateRange}} days</p>
+    <p><strong>Report Type</strong>{{reportType}}</p>
+    <p><strong>Generated By</strong>{{generatedBy}}</p>
+    <p><strong>Data Range</strong>{{dateRange}} days</p>
   </div>
 
   {{{content}}}
 
   <div class="footer">
-    <p>Generated by RedBoat Hotel Management System</p>
-    <p>This report contains confidential business information</p>
+    <p>RedBoat Hotel Management System</p>
+    <p>This report contains confidential business information.</p>
   </div>
 </body>
 </html>

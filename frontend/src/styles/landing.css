@@ -1336,6 +1336,8 @@ footer .follow-us .social-links li a:hover {
 .rooms-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
   gap: 35px;
   max-width: 1200px;
   margin: 0 auto;
@@ -1404,13 +1406,20 @@ footer .follow-us .social-links li a:hover {
 
 .rooms-section .room-card .room-details {
   padding: 20px;
-  flex: 1;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .rooms-section .room-card .room-price {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
   font-size: 18px;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: #ffffff;
   background: linear-gradient(135deg, #e53e3e 0%, #f87171 100%);
   padding: 10px 20px;
@@ -1420,6 +1429,7 @@ footer .follow-us .social-links li a:hover {
   min-width: 140px;
   text-align: center;
   letter-spacing: 0.5px;
+  white-space: nowrap;
 }
 
 .rooms-section .room-card .room-capacity {
@@ -1434,10 +1444,12 @@ footer .follow-us .social-links li a:hover {
   line-height: 1.7;
   margin-bottom: 16px;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .rooms-section .room-card .room-amenities h4 {
@@ -1516,6 +1528,7 @@ footer .follow-us .social-links li a:hover {
 @media (max-width: 768px) {
   .rooms-grid {
     grid-template-columns: 1fr;
+    grid-auto-rows: auto;
     padding: 0 15px;
   }
   

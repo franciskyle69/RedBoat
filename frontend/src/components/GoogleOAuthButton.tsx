@@ -18,14 +18,18 @@ export default function GoogleOAuthButton({ onSuccess, onError }: GoogleOAuthBut
 
   useEffect(() => {
     const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
-    const googleObj = (window as any).google;
-    
-    if (!googleObj || !clientId) {
+
+    if (!clientId) {
       console.warn("Google OAuth not configured. Please set VITE_GOOGLE_CLIENT_ID in your environment variables.");
       return;
     }
 
+    let cancelled = false;
+    let pollId: ReturnType<typeof setInterval> | null = null;
+
     const initializeGoogleAuth = () => {
+      const googleObj = (window as any).google;
+      if (!googleObj?.accounts?.id) return;
       try {
         googleObj.accounts.id.initialize({
           client_id: clientId,
@@ -78,8 +82,8 @@ export default function GoogleOAuthButton({ onSuccess, onError }: GoogleOAuthBut
           },
         });
 
-        // Wait for the DOM element to be available
         const renderButton = () => {
+          if (cancelled) return;
           if (googleDivRef.current) {
             googleObj.accounts.id.renderButton(googleDivRef.current, {
               theme: "outline",
@@ -88,7 +92,6 @@ export default function GoogleOAuthButton({ onSuccess, onError }: GoogleOAuthBut
               text: "continue_with",
             });
           } else {
-            // Retry after a short delay if element is not ready
             setTimeout(renderButton, 100);
           }
         };
@@ -99,18 +102,38 @@ export default function GoogleOAuthButton({ onSuccess, onError }: GoogleOAuthBut
       }
     };
 
-    // Initialize immediately if Google is already loaded, otherwise wait
-    if (googleObj.accounts && googleObj.accounts.id) {
+    // Initialize immediately if Google is already loaded, otherwise poll
+    // until the async-loaded GSI script becomes available.
+    const googleObj = (window as any).google;
+    if (googleObj?.accounts?.id) {
       initializeGoogleAuth();
     } else {
-      // Wait for Google script to fully load
-      const checkGoogle = setInterval(() => {
-        if ((window as any).google && (window as any).google.accounts && (window as any).google.accounts.id) {
-          clearInterval(checkGoogle);
+      pollId = setInterval(() => {
+        if (cancelled) return;
+        const g = (window as any).google;
+        if (g?.accounts?.id) {
+          if (pollId) clearInterval(pollId);
+          pollId = null;
           initializeGoogleAuth();
         }
       }, 100);
+
+      // Stop polling after 10s to avoid leaks if the script fails to load.
+      setTimeout(() => {
+        if (pollId) {
+          clearInterval(pollId);
+          pollId = null;
+          if (!cancelled) {
+            console.warn("Google Identity Services script did not load in time.");
+          }
+        }
+      }, 10000);
     }
+
+    return () => {
+      cancelled = true;
+      if (pollId) clearInterval(pollId);
+    };
   }, [navigate, onSuccess, onError]);
 
   // Handle pending navigation when auth context is ready

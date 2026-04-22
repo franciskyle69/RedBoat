@@ -457,16 +457,7 @@ function RoomCalendar({ onDateSelect, onRoomSelect }: RoomCalendarProps) {
         </div>
       )}
 
-      <div className="calendar-legend">
-        <div className="legend-item">
-          <div className="legend-color available"></div>
-          <span>Available</span>
-        </div>
-        <div className="legend-item">
-          <div className="legend-color occupied"></div>
-          <span>Occupied</span>
-        </div>
-      </div>
+      {/* Legend removed (day cells don't show availability colors) */}
 
       <div className="calendar-grid">
         <div className="calendar-days-header">

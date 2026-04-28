@@ -46,6 +46,7 @@ export class ActivityLogController {
     }
   }
 
+  
   static async deleteLog(req: AuthenticatedRequest, res: Response) {
     try {
       const { id } = req.params;

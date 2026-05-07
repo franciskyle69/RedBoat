@@ -49,10 +49,21 @@ app.use(cookieParser());
 app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
 // Connect to MongoDB
+const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+if (!mongoUri) {
+  console.error("❌ MongoDB connection error: MONGO_URI or MONGODB_URI must be set for Atlas connection.");
+  process.exit(1);
+}
+console.log("📡 Attempting to connect to MongoDB Atlas...");
 mongoose
-  .connect(process.env.MONGO_URI!)
-  .then(() => console.log("✅ Connected to MongoDB"))
-  .catch((err) => console.error("❌ MongoDB connection error:", err));
+  .connect(mongoUri)
+  .then(() => console.log("✅ Connected to MongoDB Atlas"))
+  .catch((err) => {
+    console.error("❌ MongoDB connection error:", err.message);
+    console.error("   Code:", err.code);
+    console.error("   Hostname:", err.hostname);
+    process.exit(1);
+  });
 
 // Routes
 app.get("/", (req, res) => {

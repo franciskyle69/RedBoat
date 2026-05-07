@@ -1999,6 +1999,194 @@ section.contact-us {
   }
 }
 
+  /* =========================================================
+     Luxury overrides (stone + brass)
+     ========================================================= */
+  body:has(.landing-page) {
+    font-family: var(--font-sans);
+    background: var(--bg) !important;
+    color: var(--text);
+  }
+
+  .landing-page {
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  .landing-page .navbar-light .navbar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  .landing-page .navbar-light .navbar-nav .nav-link:hover,
+  .landing-page .navbar-light .navbar-nav .nav-link.active {
+    color: var(--accent);
+  }
+
+  .main-banner {
+    background-color: #111318;
+    background-image:
+      linear-gradient(135deg, rgba(18, 20, 24, 0.9) 0%, rgba(25, 31, 40, 0.82) 48%, rgba(22, 28, 36, 0.72) 100%),
+      url('../assets/banner-bg.jpg');
+  }
+
+  .main-banner::before {
+    background: linear-gradient(
+      45deg,
+      rgba(184, 140, 74, 0.12) 0%,
+      transparent 40%,
+      transparent 60%,
+      rgba(184, 140, 74, 0.12) 100%
+    );
+  }
+
+  .main-banner h2 {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+  }
+
+  .main-banner h2 em {
+    color: var(--accent);
+  }
+
+  .main-banner h2 em::after {
+    background: linear-gradient(90deg, var(--accent), #d8b071);
+  }
+
+  .main-banner .white-button a,
+  .white-button a,
+  .main-button,
+  .cta-btn {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-600) 100%);
+    box-shadow: var(--accent-glow);
+    border-radius: 999px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .main-banner .white-button a {
+    animation: none;
+  }
+
+  .main-banner .white-button a:hover,
+  .white-button a:hover,
+  .main-button:hover,
+  .cta-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-strong);
+  }
+
+  .section-heading h2,
+  .rooms-section .section-heading h2,
+  .contact-us .section-heading h2,
+  .about .section-heading h2 {
+    color: var(--text);
+    font-family: var(--font-display);
+    text-transform: none;
+  }
+
+  .section-heading h2 em,
+  .rooms-section .section-heading h2 em,
+  .contact-us .section-heading h2 em {
+    color: var(--accent);
+  }
+
+  .section-heading h2 em::before {
+    background-color: var(--accent);
+  }
+
+  .section-heading p,
+  .rooms-section .section-heading p,
+  .about p {
+    color: var(--muted);
+  }
+
+  .feature-card,
+  .rooms-section .room-card,
+  .services .service-item,
+  .contact-card,
+  .what-they-say .testimonial-item {
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .feature-card .icon {
+    background: linear-gradient(135deg, var(--accent) 0%, #d8b071 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .feature-card h3,
+  .rooms-section .room-card .room-amenities h4,
+  .what-they-say .testimonial-item h4,
+  .services .service-item h4 {
+    color: var(--text);
+  }
+
+  .feature-card p,
+  .rooms-section .room-card .room-description,
+  .rooms-section .room-card .room-capacity,
+  .what-they-say .testimonial-item span,
+  footer .about-widget p,
+  footer .location-widget p,
+  footer .contact-widget p {
+    color: var(--muted);
+  }
+
+  .rooms-section {
+    background: linear-gradient(180deg, #f6f2ec 0%, #efe9df 100%);
+  }
+
+  .rooms-section::before {
+    background: radial-gradient(circle, rgba(184, 140, 74, 0.12) 0%, transparent 70%);
+  }
+
+  .rooms-section::after {
+    background: radial-gradient(circle, rgba(31, 58, 91, 0.12) 0%, transparent 70%);
+  }
+
+  .rooms-section .room-card:hover {
+    box-shadow: 0 30px 70px rgba(184, 140, 74, 0.22);
+    border-color: rgba(184, 140, 74, 0.3);
+  }
+
+  .rooms-section .room-card .room-header {
+    background: linear-gradient(135deg, #1c2230 0%, #2b3446 100%);
+  }
+
+  .rooms-section .room-card .room-price,
+  .rooms-section .room-card .book-room-btn,
+  .contact-us .main-button {
+    background: linear-gradient(135deg, var(--accent) 0%, #d8b071 100%);
+    box-shadow: var(--accent-glow);
+  }
+
+  .rooms-section .room-card .amenity-tag:hover {
+    background: linear-gradient(135deg, var(--accent) 0%, #d8b071 100%);
+  }
+
+  .cta-section {
+    background: linear-gradient(135deg, #1f2a3a 0%, #2a3a52 50%, #3a2d1a 100%);
+  }
+
+  footer {
+    background: var(--surface);
+  }
+
+  footer .follow-us .social-links li a,
+  footer .contact-widget a {
+    color: var(--text);
+  }
+
+  footer .follow-us .social-links li a:hover,
+  footer .contact-widget a:hover,
+  footer .sub-footer a.scroll-to-top:hover {
+    color: var(--accent);
+  }
+
 /* Testimonials for single-page layout - FANCY VERSION */
 .testimonials {
   padding: 60px 0;

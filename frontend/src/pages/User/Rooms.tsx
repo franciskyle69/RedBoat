@@ -41,6 +41,9 @@ const formatPrice = (price: number) => {
   return price.toLocaleString('en-PH');
 };
 
+const lettersOnly = (value: string) => value.replace(/[^A-Za-z\s]+/g, "");
+const digitsOnly = (value: string) => value.replace(/\D+/g, "");
+
 function Rooms() {
   const navigate = useNavigate();
   const { notify } = useNotifications();
@@ -429,7 +432,7 @@ function Rooms() {
                   <input
                     type="text"
                     value={bookingForm.guestName}
-                    onChange={(e) => setBookingForm({ ...bookingForm, guestName: e.target.value })}
+                    onChange={(e) => setBookingForm({ ...bookingForm, guestName: lettersOnly(e.target.value) })}
                     placeholder="Your full name"
                     required
                   />
@@ -439,8 +442,10 @@ function Rooms() {
                   <label>Contact Number</label>
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     value={bookingForm.contactNumber}
-                    onChange={(e) => setBookingForm({ ...bookingForm, contactNumber: e.target.value })}
+                    onChange={(e) => setBookingForm({ ...bookingForm, contactNumber: digitsOnly(e.target.value) })}
                     placeholder="09xx xxx xxxx"
                     required
                   />

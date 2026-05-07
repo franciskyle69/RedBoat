@@ -39,24 +39,30 @@ export function requirePermission(action: RbacAction, resource: string) {
         return res.status(401).json({ message: 'Unauthorized' });
       }
 
-      const roleName = payload.role as string | undefined;
+      const roleNameRaw = payload.role as string | undefined;
+      const roleName = roleNameRaw?.trim();
       if (!roleName) {
         return res.status(401).json({ message: 'Unauthorized' });
       }
 
+      const roleNameNormalized = roleName.toLowerCase();
+
       // Only user, admin, superadmin are in accesscontrol; custom roles use Role collection only
-      const acRole = ['user', 'admin', 'superadmin'].includes(roleName) ? roleName : 'admin';
+      const acRole = ['user', 'admin', 'superadmin'].includes(roleNameNormalized) ? roleNameNormalized : 'admin';
       const permission = (ac.can(acRole) as any)[action](resource);
       if (!permission || !permission.granted) {
         return res.status(403).json({ message: 'Insufficient permissions' });
       }
 
-      if (roleName === 'superadmin') {
+      if (roleNameNormalized === 'superadmin') {
         return next();
       }
 
-      // For admin and custom roles: enforce module-level permissions from Role collection (per-role, not per-user)
-      const roleDoc = await Role.findOne({ name: roleName }).lean();
+      const roleDoc = await Role.findOne({ name: new RegExp(`^${roleName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i') }).lean();
+      if (!roleDoc && roleNameNormalized !== 'admin' && roleNameNormalized !== 'user') {
+        return res.status(403).json({ message: 'Role does not exist or has no permissions configured' });
+      }
+
       const perms = roleDoc?.permissions ?? {};
       const allowed = getModuleAllowed(perms, resource);
       if (!allowed) {

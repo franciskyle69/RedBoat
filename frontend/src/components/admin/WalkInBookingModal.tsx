@@ -29,6 +29,9 @@ const formatPrice = (price: number) => {
   return price.toLocaleString('en-PH');
 };
 
+const lettersOnly = (value: string) => value.replace(/[^A-Za-z\s]+/g, "");
+const digitsOnly = (value: string) => value.replace(/\D+/g, "");
+
 export default function WalkInBookingModal({ 
   onSubmit, 
   onClose,
@@ -167,7 +170,7 @@ export default function WalkInBookingModal({
                 <input
                   type="text"
                   value={formData.guestName}
-                  onChange={(e) => setFormData({ ...formData, guestName: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, guestName: lettersOnly(e.target.value) })}
                   placeholder="Full name of the guest"
                   required
                 />
@@ -177,8 +180,10 @@ export default function WalkInBookingModal({
                 <label>Contact Number *</label>
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                   value={formData.contactNumber}
-                  onChange={(e) => setFormData({ ...formData, contactNumber: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, contactNumber: digitsOnly(e.target.value) })}
                   placeholder="09xx xxx xxxx"
                   required
                 />

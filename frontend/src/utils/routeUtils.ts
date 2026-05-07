@@ -50,7 +50,8 @@ class RoutingManager {
     }
 
     // Check role requirements (treat superadmin as admin for routing)
-    const currentRole = this.userContext?.role === 'superadmin' ? 'admin' : this.userContext?.role;
+    const role = this.userContext?.role;
+    const currentRole = role === 'superadmin' || (role && role !== 'user' && role !== 'admin') ? 'admin' : role;
     if (route.requiredRole && currentRole !== route.requiredRole) {
       const redirectTo = currentRole === 'admin' ? '/admin' : '/dashboard';
       return {
@@ -68,7 +69,8 @@ class RoutingManager {
       return getRoutesByRole('public');
     }
 
-    const role = this.userContext.role === 'admin' || this.userContext.role === 'superadmin'
+    const roleName = this.userContext.role;
+    const role = roleName === 'admin' || roleName === 'superadmin' || (roleName && roleName !== 'user')
       ? 'admin'
       : 'user';
 

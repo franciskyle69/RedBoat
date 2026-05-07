@@ -34,9 +34,13 @@ export function RouteGuard({
 
         if (response.ok) {
           const data = await response.json();
+          const rawRole = (data.data?.role as string | undefined) || 'user';
+          const effectiveRole = rawRole === 'superadmin' || (rawRole !== 'user' && rawRole !== 'admin')
+            ? 'admin'
+            : rawRole;
           const context: UserContext = {
             isAuthenticated: true,
-            role: data.data?.role || 'user',
+            role: effectiveRole,
             loading: false
           };
           setUserContext(context);
@@ -108,7 +112,10 @@ export function RouteGuard({
 
   // Check role-based access
   if (requiredRole && userContext.role !== requiredRole) {
-    const effectiveRole = userContext.role === 'superadmin' ? 'admin' : userContext.role;
+    const roleName = userContext.role;
+    const effectiveRole = roleName === 'superadmin' || (roleName && roleName !== 'user' && roleName !== 'admin')
+      ? 'admin'
+      : roleName;
     if (requiredRole && effectiveRole !== requiredRole) {
       const redirectTo = effectiveRole === 'admin' ? '/admin' : '/dashboard';
       return <Navigate to={redirectTo} replace />;

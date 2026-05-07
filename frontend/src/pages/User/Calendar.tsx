@@ -31,6 +31,9 @@ const formatPrice = (price: number) => {
   return price.toLocaleString('en-PH');
 };
 
+const lettersOnly = (value: string) => value.replace(/[^A-Za-z\s]+/g, "");
+const digitsOnly = (value: string) => value.replace(/\D+/g, "");
+
 function Calendar() {
   const navigate = useNavigate();
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -184,11 +187,13 @@ function Calendar() {
 
   return (
     <UserLayout pageTitle="Room Calendar">
-
-      <div className="calendar-page-content">
-        <div className="calendar-page-header">
-          <h3>Room Availability Calendar</h3>
-          <p>Click on dates to view availability, click on rooms to make bookings</p>
+      <div className="calendar-page-content calendar-page">
+        <div className="user-page-hero calendar-hero">
+          <div>
+            <p className="admin-page-eyebrow">Planning</p>
+            <h2 className="admin-page-title">Room Availability Calendar</h2>
+            <p className="admin-page-subtitle">Pick a date to view availability and book your stay.</p>
+          </div>
         </div>
 
         <div className="calendar-container">
@@ -265,7 +270,7 @@ function Calendar() {
                     type="text"
                     id="guestName"
                     value={bookingForm.guestName}
-                    onChange={(e) => setBookingForm(prev => ({ ...prev, guestName: e.target.value }))}
+                    onChange={(e) => setBookingForm(prev => ({ ...prev, guestName: lettersOnly(e.target.value) }))}
                     placeholder="Your full name"
                     required
                   />
@@ -275,9 +280,11 @@ function Calendar() {
                   <label htmlFor="contactNumber">Contact Number</label>
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     id="contactNumber"
                     value={bookingForm.contactNumber}
-                    onChange={(e) => setBookingForm(prev => ({ ...prev, contactNumber: e.target.value }))}
+                    onChange={(e) => setBookingForm(prev => ({ ...prev, contactNumber: digitsOnly(e.target.value) }))}
                     placeholder="09xx xxx xxxx"
                     required
                   />

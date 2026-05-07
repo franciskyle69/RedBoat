@@ -2,6 +2,7 @@ import { Response } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { User } from '../models/User';
+import { Role } from '../models/Role';
 import { AuthenticatedRequest } from '../middleware/auth';
 import { optimizeAvatarImage, AVATAR_DIR } from '../utils/userAvatarUpload';
 import { validatePassword, PASSWORD_REQUIREMENTS } from '../utils/passwordValidation';
@@ -16,6 +17,18 @@ export class UserController {
       const user = await User.findById(payload.sub).select("username email role firstName lastName profilePicture adminPermissions authProvider isBlocked");
       if (!user) return res.status(401).json({ message: "Unauthorized" });
       if ((user as any).isBlocked) return res.status(403).json({ message: "Your account has been blocked." });
+
+      let effectiveAdminPermissions: any = (user as any).adminPermissions || {};
+      const roleName = (user as any).role as string | undefined;
+      // For custom admin-like roles, always read live permissions from Role collection
+      // so role editor changes are reflected immediately in the UI and route access checks.
+      if (roleName && !['user', 'admin', 'superadmin'].includes(roleName)) {
+        const safeName = roleName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const roleDoc = await Role.findOne({ name: new RegExp(`^${safeName}$`, 'i') }).select('permissions').lean();
+        if ((roleDoc as any)?.permissions) {
+          effectiveAdminPermissions = (roleDoc as any).permissions;
+        }
+      }
       
       console.log("getCurrentUser - user:", user.email, "role:", user.role, "adminPermissions:", (user as any).adminPermissions);
       
@@ -28,7 +41,7 @@ export class UserController {
           lastName: (user as any).lastName,
           profilePicture: (user as any).profilePicture,
           name: `${(user as any).firstName} ${(user as any).lastName}`,
-          adminPermissions: (user as any).adminPermissions,
+          adminPermissions: effectiveAdminPermissions,
           authProvider: (user as any).authProvider || 'local',
         } 
       });
@@ -275,7 +288,7 @@ export class UserController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
 
@@ -312,7 +325,6 @@ export class UserController {
         return res.status(400).json({ message: "Cannot assign superadmin role via this endpoint" });
       }
 
-      const { Role } = await import("../models/Role");
       const validRoles = ["user", "admin"];
       const roleExists = validRoles.includes(roleName) || (await Role.exists({ name: roleName }));
       if (!roleExists) {
@@ -325,6 +337,31 @@ export class UserController {
       }
 
       user.role = roleName;
+      
+      // Set adminPermissions based on the role
+      if (roleName === 'admin') {
+        (user as any).adminPermissions = {
+          manageBookings: true,
+          manageRooms: true,
+          manageHousekeeping: true,
+          manageUsers: true,
+          viewReports: true,
+          viewCalendar: true,
+          viewRevenue: true,
+          viewActivityLogs: true,
+          manageBackup: true,
+          manageSettings: true,
+        };
+      } else if (roleName !== 'user') {
+        // For custom roles, fetch permissions from Role collection
+        const roleDoc = await Role.findOne({ name: roleName }).lean();
+        if (roleDoc && (roleDoc as any).permissions) {
+          (user as any).adminPermissions = (roleDoc as any).permissions;
+        }
+      } else {
+        // Regular users don't have admin permissions
+        (user as any).adminPermissions = {};
+      }
       user.updatedAt = new Date();
       await user.save();
 
@@ -379,6 +416,11 @@ export class UserController {
         manageHousekeeping: adminPermissions.manageHousekeeping ?? current.manageHousekeeping,
         manageUsers: adminPermissions.manageUsers ?? current.manageUsers,
         viewReports: adminPermissions.viewReports ?? current.viewReports,
+        viewCalendar: adminPermissions.viewCalendar ?? current.viewCalendar,
+        viewRevenue: adminPermissions.viewRevenue ?? current.viewRevenue,
+        viewActivityLogs: adminPermissions.viewActivityLogs ?? current.viewActivityLogs,
+        manageBackup: adminPermissions.manageBackup ?? current.manageBackup,
+        manageSettings: adminPermissions.manageSettings ?? current.manageSettings,
       };
 
       (user as any).adminPermissions = updated;
@@ -409,7 +451,7 @@ export class UserController {
   static async blockUser(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
       const { userId } = req.params;
@@ -440,7 +482,7 @@ export class UserController {
   static async unblockUser(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
+      if (payload.role === "user") {
         return res.status(403).json({ message: "Admin access required" });
       }
       const { userId } = req.params;

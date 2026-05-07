@@ -46,6 +46,8 @@ function Profile() {
   });
   const [avatarUploading, setAvatarUploading] = useState(false);
 
+  const digitsOnly = (value: string) => value.replace(/\D+/g, "");
+
   useEffect(() => {
     fetchProfile();
   }, []);
@@ -253,9 +255,11 @@ function Profile() {
                   <label htmlFor="phoneNumber">Phone Number</label>
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     id="phoneNumber"
                     value={formData.phoneNumber}
-                    onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})}
+                    onChange={(e) => setFormData({...formData, phoneNumber: digitsOnly(e.target.value)})}
                   />
                 </div>
                 <div className="form-group">

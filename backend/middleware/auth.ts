@@ -41,9 +41,16 @@ export function requireRole(role: 'user' | 'admin' | 'superadmin') {
     try {
       const userRole = req.user?.role;
       if (!userRole) return res.status(401).json({ message: "Unauthorized" });
-      if (userRole !== role && userRole !== 'admin' && userRole !== 'superadmin') {
+
+      if (role === 'superadmin' && userRole !== 'superadmin') {
         return res.status(403).json({ message: "Insufficient permissions" });
       }
+
+      if (role === 'admin' && userRole === 'user') {
+        return res.status(403).json({ message: "Insufficient permissions" });
+      }
+
+      // Allow: user, admin, superadmin, or custom roles. Fine-grained access is enforced by RBAC middleware.
       next();
     } catch {
       return res.status(401).json({ message: "Unauthorized" });
@@ -56,7 +63,7 @@ export function requireAdmin(req: AuthenticatedRequest, res: Response, next: Nex
   try {
     const userRole = req.user?.role;
     if (!userRole) return res.status(401).json({ message: "Unauthorized" });
-    if (userRole !== 'admin' && userRole !== 'superadmin') {
+    if (userRole === 'user') {
       return res.status(403).json({ message: "Admin access required" });
     }
     next();

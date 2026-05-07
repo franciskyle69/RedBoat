@@ -214,7 +214,16 @@ function UserManagement() {
 
   return (
     <AdminLayout pageTitle="User Management">
-      <section className="cards">
+      <div className="user-management-page">
+        <div className="admin-page-hero">
+          <div>
+            <p className="admin-page-eyebrow">Operations</p>
+            <h2 className="admin-page-title">User Management</h2>
+            <p className="admin-page-subtitle">Manage access, roles, and user feedback in one place.</p>
+          </div>
+        </div>
+
+        <section className="cards user-management-cards">
         <div className="card">
           <h2>User Login & Role Access</h2>
           <p>Manage user roles (Admin and standard users) to ensure secure system access. Permissions are defined per role in Admin → Roles.</p>
@@ -226,8 +235,8 @@ function UserManagement() {
           <div className="card">
             <h2>Create role</h2>
             <p>Add a new role and set its permissions. Then assign it to users in the table below.</p>
-            <form onSubmit={handleCreateRole} style={{ marginTop: "0.75rem" }}>
-              <label style={{ display: "block", marginBottom: "0.5rem" }}>
+            <form onSubmit={handleCreateRole} className="role-form">
+              <label className="role-form-label">
                 Role name
                 <input
                   type="text"
@@ -235,12 +244,12 @@ function UserManagement() {
                   value={newRoleName}
                   onChange={(e) => setNewRoleName(e.target.value)}
                   placeholder="e.g. manager"
-                  style={{ marginLeft: "0.5rem", width: "180px" }}
+                  style={{ width: "180px" }}
                 />
               </label>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "0.75rem" }}>
+              <div className="role-perm-list">
                 {PERM_LABELS.map(({ key, label }) => (
-                  <label key={key} style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 14 }}>
+                  <label key={key} className="role-perm-item">
                     <input
                       type="checkbox"
                       checked={newRolePerms[key] !== false}
@@ -276,7 +285,7 @@ function UserManagement() {
               </span>
             </div>
           )}
-          <div className="filter-row">
+          <div className="filter-row user-management-filter">
             <label>
               Filter by rating:&nbsp;
               <select
@@ -297,8 +306,8 @@ function UserManagement() {
       </section>
 
       {showRoles && (
-        <section className="table-section">
-          <h3>Roles</h3>
+        <section className="table-section admin-table-section">
+          <h3 className="table-section-title">Roles</h3>
           <p style={{ marginBottom: "1rem", color: "var(--text-muted, #64748b)", fontSize: 14 }}>
             View and edit role permissions. Create new roles using the &quot;Create role&quot; card above. Assign a role to a user in the users table.
           </p>
@@ -306,7 +315,7 @@ function UserManagement() {
             <p>Loading roles...</p>
           ) : (
             <div className="table-container">
-              <table className="bookings-table">
+              <table className="bookings-table admin-table--lux">
                 <thead>
                   <tr>
                     <th>Role</th>
@@ -384,15 +393,15 @@ function UserManagement() {
       )}
 
       {showUserList && (
-        <section className="table-section">
-          <h3>All Users</h3>
+        <section className="table-section admin-table-section">
+          <h3 className="table-section-title">All Users</h3>
           {usersLoading ? (
             <p>Loading users...</p>
           ) : users.length === 0 ? (
             <p>No users found.</p>
           ) : (
             <div className="table-container">
-              <table className="bookings-table">
+              <table className="bookings-table admin-table--lux">
                 <thead>
                   <tr>
                     <th>Name</th>
@@ -434,8 +443,8 @@ function UserManagement() {
                       <td>{user.isEmailVerified ? "✓" : "✗"}</td>
                       <td>{formatDateShort(user.createdAt)}</td>
                       <td>
-                        <div className="action-buttons" style={{ flexDirection: 'column', alignItems: 'flex-start', gap: '4px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                        <div className="action-buttons user-management-actions">
+                          <div className="user-management-action-row">
                             {user.role !== 'superadmin' && (currentUserRole === 'admin' || currentUserRole === 'superadmin') && (
                               user.isBlocked ? (
                                 <button
@@ -471,7 +480,6 @@ function UserManagement() {
                             <Link
                               to={`/admin/bookings?user=${encodeURIComponent(user.firstName + ' ' + user.lastName)}`}
                               className="btn-view"
-                              style={{ marginLeft: '8px' }}
                             >
                               Bookings
                             </Link>
@@ -488,14 +496,14 @@ function UserManagement() {
         </section>
       )}
 
-      <section className="table-section">
+      <section className="table-section admin-table-section">
         {loading ? (
           <p>Loading feedback...</p>
         ) : filteredFeedback.length === 0 ? (
           <p>No feedback has been submitted yet.</p>
         ) : (
           <div className="table-container">
-            <table className="bookings-table">
+            <table className="bookings-table admin-table--lux">
               <thead>
                 <tr>
                   <th>User</th>
@@ -531,6 +539,7 @@ function UserManagement() {
           </div>
         )}
       </section>
+      </div>
     </AdminLayout>
   );
 }

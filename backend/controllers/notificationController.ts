@@ -85,6 +85,23 @@ export class NotificationController {
     }
   }
 
+  static async markUnread(req: AuthenticatedRequest, res: Response) {
+    try {
+      const payload = req.user!;
+      const id = (req.params as any).id as string;
+      const notif = await Notification.findOne({ _id: id, user: payload.sub });
+      if (!notif) return res.status(404).json({ message: 'Not found' });
+      if (notif.isRead) {
+        notif.isRead = false;
+        await notif.save();
+      }
+      res.json({ success: true });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ message: 'Server error' });
+    }
+  }
+
   static async remove(req: AuthenticatedRequest, res: Response) {
     try {
       const payload = req.user!;

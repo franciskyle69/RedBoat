@@ -59,7 +59,7 @@ function LoginPage() {
         setPassword("");
         reset(); // Reset reCAPTCHA
         const role = data?.data?.role;
-        const isAdminLike = role === "admin" || role === "superadmin";
+        const isAdminLike = role && role !== "user";
         navigate(isAdminLike ? "/admin" : "/dashboard", { replace: true, state: { user: data.data } });
       } else {
         Swal.fire({

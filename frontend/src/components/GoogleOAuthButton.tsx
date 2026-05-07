@@ -50,10 +50,12 @@ export default function GoogleOAuthButton({ onSuccess, onError }: GoogleOAuthBut
               } else {
                 // Force a complete page reload to ensure cookie is properly set
                 // Using location.replace ensures the browser picks up the new cookie
-                const targetUrl = !data.data.username 
+                const role = data?.data?.role as string | undefined;
+                const isAdminLike = role && role !== "user";
+                const targetUrl = !data.data.username
                   ? "/choose-username"
-                  : (data?.data?.role === "admin" || data?.data?.role === "superadmin") 
-                    ? "/admin" 
+                  : isAdminLike
+                    ? "/admin"
                     : "/dashboard";
                 
                 // Use replace to avoid back button issues, with cache-busting

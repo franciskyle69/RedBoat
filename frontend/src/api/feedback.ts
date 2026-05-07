@@ -6,6 +6,14 @@ export interface FeedbackItem {
   _id: string;
   rating: number;
   comment: string;
+  adminResponse?: string;
+  respondedAt?: string;
+  respondedBy?: {
+    username?: string;
+    firstName?: string;
+    lastName?: string;
+    email?: string;
+  };
   createdAt: string;
   user?: {
     username?: string;
@@ -38,4 +46,16 @@ export async function getAll(): Promise<FeedbackItem[]> {
   if (!res.ok) throw new Error((await res.json()).message || 'Failed to load feedback');
   const json = await res.json();
   return json.data || [];
+}
+
+export async function respond(feedbackId: string, adminResponse: string): Promise<FeedbackItem> {
+  const res = await fetch(`${BASE}/feedback/${feedbackId}/respond`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ adminResponse }),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json?.message || 'Failed to respond to feedback');
+  return json.data;
 }

@@ -14,4 +14,11 @@ router.get(
   asyncHandler(ActivityLogController.getLogs)
 );
 
+router.delete(
+  '/logs/:id',
+  requireAuth,
+  requirePermission('deleteAny', 'activity'),
+  asyncHandler(ActivityLogController.deleteLog)
+);
+
 export default router;

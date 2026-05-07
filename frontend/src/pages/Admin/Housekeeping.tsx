@@ -4,7 +4,7 @@ import { useNotifications } from "../../contexts/NotificationContext";
 import AdminLayout from "../../components/AdminLayout";
 import AdminTableContainer from "../../components/admin/AdminTableContainer";
 import { confirmDialog } from "../../utils/adminSwal";
-import { FiRefreshCw, FiEdit2, FiCheck, FiX, FiAlertCircle, FiClock, FiCheckCircle, FiFilter, FiUser } from "react-icons/fi";
+import { FiRefreshCw, FiEdit2, FiCheck, FiX, FiAlertCircle, FiClock, FiCheckCircle } from "react-icons/fi";
 import type { IconType } from "react-icons";
 import { API_BASE_URL } from "../../config/api";
 
@@ -201,16 +201,16 @@ function Housekeeping() {
     }
   };
 
-  const getStatusColor = (status: HKStatus) => {
+  const getStatusTagClass = (status: HKStatus) => {
     switch (status) {
       case 'dirty':
-        return 'bg-red-100 text-red-800';
+        return 'housekeeping-status-tag dirty';
       case 'in-progress':
-        return 'bg-yellow-100 text-yellow-800';
+        return 'housekeeping-status-tag in-progress';
       case 'clean':
-        return 'bg-green-100 text-green-800';
+        return 'housekeeping-status-tag clean';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'housekeeping-status-tag';
     }
   };
 
@@ -223,12 +223,16 @@ function Housekeeping() {
 
   return (
     <AdminLayout pageTitle="Housekeeping">
-      <div className="bookings-content">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">Housekeeping Dashboard</h2>
+      <div className="bookings-content housekeeping-page">
+        <div className="housekeeping-header">
+          <div>
+            <p className="housekeeping-eyebrow">Operations</p>
+            <h2 className="housekeeping-title">Housekeeping Dashboard</h2>
+            <p className="housekeeping-subtitle">Track cleanliness, assign staff, and update room status.</p>
+          </div>
           <button
             onClick={fetchHK}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+            className="admin-button primary housekeeping-refresh"
           >
             <Icon icon={FiRefreshCw} className={`${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -236,39 +240,38 @@ function Housekeeping() {
         </div>
 
         {message && (
-          <div className={`mb-6 p-4 rounded-lg ${
-            message.toLowerCase().includes('error') || message.toLowerCase().includes('fail')
-              ? 'bg-red-100 text-red-700 border border-red-200'
-              : 'bg-green-100 text-green-700 border border-green-200'
-          }`}>
+          <div
+            className={`housekeeping-message ${
+              message.toLowerCase().includes('error') || message.toLowerCase().includes('fail')
+                ? 'is-error'
+                : 'is-success'
+            }`}
+          >
             {message}
           </div>
         )}
 
         {/* Status Summary Cards */}
         {summaryCounts && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+          <div className="housekeeping-summary-grid">
             {Object.entries(summaryCounts).map(([status, count]) => (
               <div
                 key={status}
-                className={`p-6 rounded-xl shadow-sm border ${
-                  status === 'dirty' ? 'border-red-100 bg-red-50' :
-                    status === 'in-progress' ? 'border-yellow-100 bg-yellow-50' :
-                      'border-green-100 bg-green-50'
+                className={`housekeeping-summary-card ${status === 'dirty'
+                  ? 'is-dirty'
+                  : status === 'in-progress'
+                    ? 'is-progress'
+                    : 'is-clean'
                 }`}
               >
-                <div className="flex items-center justify-between">
+                <div className="housekeeping-summary-content">
                   <div>
-                    <p className="text-sm font-medium text-gray-500 uppercase tracking-wider">
+                    <p className="housekeeping-summary-label">
                       {status === 'in-progress' ? 'In Progress' : status}
                     </p>
-                    <p className="mt-2 text-3xl font-bold">{count}</p>
+                    <p className="housekeeping-summary-value">{count}</p>
                   </div>
-                  <div className={`p-3 rounded-full ${
-                    status === 'dirty' ? 'bg-red-100 text-red-600' :
-                      status === 'in-progress' ? 'bg-yellow-100 text-yellow-600' :
-                        'bg-green-100 text-green-600'
-                  }`}>
+                  <div className="housekeeping-summary-icon">
                     {getStatusIcon(status as HKStatus)}
                   </div>
                 </div>
@@ -278,65 +281,52 @@ function Housekeeping() {
         )}
 
         {/* Status Filter Tabs */}
-        <div className="mb-6">
-          <div className="flex flex-wrap gap-2">
-            {statusFilters.map(({ value, label }) => (
-              <button
-                key={value}
-                onClick={() => setFilter(value as any)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                  filter === value
-                    ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                    : 'bg-white text-gray-600 hover:bg-gray-50 border border-gray-200'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+        <div className="housekeeping-filters">
+          {statusFilters.map(({ value, label }) => (
+            <button
+              key={value}
+              onClick={() => setFilter(value as any)}
+              className={`housekeeping-filter-btn ${filter === value ? 'is-active' : ''}`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="housekeeping-skeleton-grid">
             {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 animate-pulse">
-                <div className="h-6 bg-gray-200 rounded w-3/4 mb-4"></div>
-                <div className="space-y-3">
-                  <div className="h-4 bg-gray-100 rounded w-1/2"></div>
-                  <div className="h-4 bg-gray-100 rounded w-2/3"></div>
-                  <div className="h-4 bg-gray-100 rounded w-1/3"></div>
-                </div>
-              </div>
+              <div key={i} className="housekeeping-skeleton-card"></div>
             ))}
           </div>
         ) : filteredRooms.length === 0 ? (
-          <div className="text-center py-12 bg-white rounded-xl shadow-sm border border-gray-200">
-            <p className="text-gray-500">No rooms match the selected filter.</p>
+          <div className="housekeeping-empty">
+            <p>No rooms match the selected filter.</p>
             <button
               onClick={() => setFilter('all')}
-              className="mt-4 text-blue-600 hover:text-blue-800 font-medium"
+              className="housekeeping-empty-action"
             >
               Clear filters
             </button>
           </div>
         ) : (
           <AdminTableContainer>
-            <table className="bookings-table">
+            <table className="bookings-table housekeeping-table">
               <thead>
                   <tr>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col">
                       Room
                     </th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col">
                       Status
                     </th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col">
                       Last Cleaned
                     </th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col">
                       Assigned Housekeeper
                     </th>
-                    <th scope="col" className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                    <th scope="col">
                       Actions
                     </th>
                   </tr>
@@ -346,22 +336,22 @@ function Housekeeping() {
                     const status = room.housekeepingStatus || 'clean';
                     return (
                       <tr key={room._id}>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="font-medium text-gray-900">Room {room.roomNumber}</div>
-                          <div className="text-sm text-gray-500">{room.roomType}</div>
+                        <td>
+                          <div className="housekeeping-room-name">Room {room.roomNumber}</div>
+                          <div className="housekeeping-room-type">{room.roomType}</div>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium ${getStatusColor(status as HKStatus)}`}>
+                        <td>
+                          <span className={getStatusTagClass(status as HKStatus)}>
                             {getStatusIcon(status as HKStatus)}
-                            <span className="ml-1">{status.replace('-', ' ')}</span>
+                            <span>{status.replace('-', ' ')}</span>
                           </span>
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap text-sm text-gray-700">
+                        <td className="housekeeping-muted">
                           {room.lastCleanedAt
                             ? new Date(room.lastCleanedAt).toLocaleDateString()
                             : '-'}
                         </td>
-                        <td className="px-4 py-3 text-sm">
+                        <td>
                           {isEditingAssigned[room._id] ? (
                             <div className="housekeeping-assign-editor">
                               <input
@@ -412,8 +402,8 @@ function Housekeeping() {
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3 whitespace-nowrap">
-                          <div className="flex flex-col sm:flex-row gap-2">
+                        <td>
+                          <div className="housekeeping-action-row">
                             <button
                               onClick={() => updateStatus(room._id, 'dirty', room.roomNumber)}
                               className={`housekeeping-status-button dirty ${
@@ -445,15 +435,15 @@ function Housekeeping() {
                   })}
                 </tbody>
               </table>
-            <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 bg-gray-50 text-sm text-gray-600">
+            <div className="housekeeping-pagination">
               <div>
                 Showing {startIndex + 1}
-                –
+                -
                 {Math.min(startIndex + pageSize, filteredRooms.length)} of {filteredRooms.length} rooms
               </div>
-              <div className="flex items-center gap-2">
+              <div className="housekeeping-pagination-controls">
                 <button
-                  className="px-3 py-1 rounded border border-gray-300 disabled:opacity-50"
+                  className="housekeeping-page-btn"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
                 >
@@ -463,7 +453,7 @@ function Housekeeping() {
                   Page {currentPage} of {totalPages}
                 </span>
                 <button
-                  className="px-3 py-1 rounded border border-gray-300 disabled:opacity-50"
+                  className="housekeeping-page-btn"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages || filteredRooms.length === 0}
                 >

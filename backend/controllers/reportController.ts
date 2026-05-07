@@ -13,9 +13,7 @@ export class ReportController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      // RBAC middleware already validated permissions at the route level
 
       const { startDate, endDate, period = 'month' } = req.query;
       
@@ -132,9 +130,7 @@ export class ReportController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      // RBAC middleware already validated permissions at the route level
 
       const { startDate, endDate, period = 'month' } = req.query;
       
@@ -263,9 +259,7 @@ export class ReportController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      // RBAC middleware already validated permissions at the route level
 
       const { startDate, endDate, period = 'month' } = req.query;
       
@@ -393,9 +387,8 @@ export class ReportController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      // RBAC middleware already validated permissions at the route level
+      // No need for additional role checks here
 
       // Get current stats
       const totalRooms = await Room.countDocuments({});
@@ -494,9 +487,7 @@ export class ReportController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      // RBAC middleware already validated permissions at the route level
 
       const { startDate, endDate } = req.query;
       
@@ -601,9 +592,7 @@ export class ReportController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      // RBAC middleware already validated permissions at the route level
 
       const { startDate, endDate } = req.query;
       
@@ -696,9 +685,7 @@ export class ReportController {
     try {
       const payload = req.user!;
       
-      if (payload.role !== "admin" && payload.role !== "superadmin") {
-        return res.status(403).json({ message: "Admin access required" });
-      }
+      // RBAC middleware already validated permissions at the route level
 
       const { startDate, endDate } = req.query;
       

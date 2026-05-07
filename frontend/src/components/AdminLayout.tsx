@@ -106,12 +106,13 @@ function AdminLayout({ children, pageTitle }: AdminLayoutProps) {
       : userInfo.username || "Admin";
 
   const isSuperadmin = userInfo.role === "superadmin";
+  const isAdminLike = userInfo.role === "admin" || (!!userInfo.role && userInfo.role !== "user");
   const perms: AdminPermissions = userInfo.adminPermissions || {};
-  const canBookings = isSuperadmin || (userInfo.role === "admin" && perms.manageBookings !== false);
-  const canRooms = isSuperadmin || (userInfo.role === "admin" && perms.manageRooms !== false);
-  const canHousekeeping = isSuperadmin || (userInfo.role === "admin" && perms.manageHousekeeping !== false);
-  const canUsers = isSuperadmin || (userInfo.role === "admin" && perms.manageUsers !== false);
-  const canReports = isSuperadmin || (userInfo.role === "admin" && perms.viewReports !== false);
+  const canBookings = isSuperadmin || (isAdminLike && perms.manageBookings === true);
+  const canRooms = isSuperadmin || (isAdminLike && perms.manageRooms === true);
+  const canHousekeeping = isSuperadmin || (isAdminLike && perms.manageHousekeeping === true);
+  const canUsers = isSuperadmin || (isAdminLike && perms.manageUsers === true);
+  const canReports = isSuperadmin || (isAdminLike && perms.viewReports === true);
 
   const resolveAvatarSrc = (src?: string) => {
     if (!src) return defaultAvatar;

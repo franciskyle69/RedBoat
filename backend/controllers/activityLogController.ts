@@ -45,4 +45,19 @@ export class ActivityLogController {
       return res.status(500).json({ message: 'Server error' });
     }
   }
+
+  
+  static async deleteLog(req: AuthenticatedRequest, res: Response) {
+    try {
+      const { id } = req.params;
+      const deleted = await ActivityLog.findByIdAndDelete(id);
+      if (!deleted) {
+        return res.status(404).json({ message: 'Activity log not found' });
+      }
+      return res.json({ message: 'Activity log deleted' });
+    } catch (err) {
+      console.error('Activity log delete error:', err);
+      return res.status(500).json({ message: 'Server error' });
+    }
+  }
 }

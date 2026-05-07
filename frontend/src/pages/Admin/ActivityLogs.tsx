@@ -64,8 +64,16 @@ export default function ActivityLogs() {
 
   return (
     <AdminLayout pageTitle="Activity Logs">
-      <div className="reports-controls" style={{ marginBottom: '1rem' }}>
-        <div className="date-range-selector date-range-selector--responsive" style={{ flexWrap: 'wrap', gap: '0.75rem' }}>
+      <div className="activity-logs-page">
+        <div className="admin-page-hero activity-logs-hero">
+          <div>
+            <p className="admin-page-eyebrow">Security</p>
+            <h2 className="admin-page-title">Activity Logs</h2>
+            <p className="admin-page-subtitle">Review system actions, logins, and critical changes.</p>
+          </div>
+        </div>
+
+        <div className="activity-logs-toolbar">
           <input
             type="text"
             className="input"
@@ -73,7 +81,6 @@ export default function ActivityLogs() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-            style={{ minWidth: 200, maxWidth: 280 }}
           />
           <input
             type="date"
@@ -89,14 +96,13 @@ export default function ActivityLogs() {
             onChange={(e) => setDateTo(e.target.value)}
             title="To date"
           />
-          <button type="button" className="admin-button" onClick={handleSearch}>
+          <button type="button" className="admin-button primary" onClick={handleSearch}>
             Search
           </button>
         </div>
-      </div>
 
       <div className="table-container">
-        <table className="bookings-table">
+        <table className="bookings-table admin-table--lux">
           <thead>
             <tr>
               <th>Time</th>
@@ -150,36 +156,28 @@ export default function ActivityLogs() {
         </table>
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '0.75rem 0',
-          flexWrap: 'wrap',
-          gap: 8,
-        }}
-      >
-        <span style={{ color: 'var(--text-muted, #64748b)', fontSize: 14 }}>
-          Page {page} of {pages || 1} · {total} total
-        </span>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button
-            type="button"
-            className="admin-button secondary"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            className="admin-button secondary"
-            disabled={page >= pages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Next
-          </button>
+        <div className="activity-logs-pagination">
+          <span>
+            Page {page} of {pages || 1} · {total} total
+          </span>
+          <div className="activity-logs-pagination-controls">
+            <button
+              type="button"
+              className="admin-button secondary"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              className="admin-button secondary"
+              disabled={page >= pages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next
+            </button>
+          </div>
         </div>
       </div>
     </AdminLayout>

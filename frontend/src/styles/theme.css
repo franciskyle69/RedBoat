@@ -1,33 +1,45 @@
 /* Theme variables */
+:root {
+  --font-display: "Playfair Display", "Times New Roman", serif;
+  --font-sans: "Manrope", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --shadow-soft: 0 12px 35px rgba(20, 20, 20, 0.08);
+  --shadow-strong: 0 22px 60px rgba(20, 20, 20, 0.18);
+  --accent-glow: 0 10px 30px rgba(184, 140, 74, 0.25);
+}
+
 :root[data-theme="light"] {
-  --bg: #f5f7fb;
+  --bg: #f7f4ef;
   --surface: #ffffff;
-  --surface-2: #f8fafc;
-  --text: #1f2937;
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --shadow: 0 6px 20px rgba(16, 24, 40, 0.06);
-  --accent: #c62828; /* brand red */
-  --accent-600: #a71f1f;
-  --primary: #2563eb;
-  --primary-600: #1d4ed8;
-  --chip: #eef2ff;
+  --surface-2: #f1ece4;
+  --text: #1b1a19;
+  --muted: #6f6a60;
+  --border: #e2ddd4;
+  --shadow: 0 10px 30px rgba(19, 17, 14, 0.08);
+  --accent: #b88c4a;
+  --accent-600: #a1793d;
+  --primary: #1f3a5b;
+  --primary-600: #162a43;
+  --chip: #efe7db;
 }
 
 :root[data-theme="dark"] {
-  /* Navy-based dark palette + teal + pale yellow */
-  --bg: #070e2e;         /* deep navy */
-  --surface: #0c1a3a;    /* card surface navy */
-  --surface-2: #0a1530;  /* topbar/sidebar */
-  --text: #f3f4f6;       /* near-white for high contrast */
-  --muted: #dde6f7;      /* brighter secondary text for readability */
-  --border: #24406c;     /* slightly lighter for clearer edges */
+  --bg: #0c1014;
+  --surface: #151a20;
+  --surface-2: #0f141a;
+  --text: #f4f2ee;
+  --muted: #c6c1b8;
+  --border: #2a2f36;
   --shadow: none;
-  --accent: #ef4444;     /* keep brand red */
-  --accent-600: #dc2626;
-  --primary: #0f766e;    /* teal */
-  --primary-600: #115e59;/* darker teal */
-  --chip: #fff4bf;       /* pale yellow chips */
+  --accent: #cda166;
+  --accent-600: #b88c4a;
+  --primary: #9fb3c8;
+  --primary-600: #7f95ad;
+  --chip: #e5d6c4;
 }
 
 /* Global surfaces */

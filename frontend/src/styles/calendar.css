@@ -1,14 +1,14 @@
 /* Clean Minimalist Calendar Styles */
 .room-calendar {
   background: var(--surface);
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
   padding: 2rem;
   margin: 2rem 0;
-  max-width: 600px;
+  max-width: 880px;
   margin-left: auto;
   margin-right: auto;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  border: 1px solid var(--border);
 }
 
 .calendar-header {
@@ -117,11 +117,11 @@
 }
 
 .day-cell.today {
-  background: #eff6ff;
+  background: #fbf6ee;
 }
 
 .day-cell.selected {
-  background: #ef4444;
+  background: var(--accent);
   color: white;
 }
 
@@ -231,6 +231,10 @@
   .day-of-week {
     font-size: 0.7rem;
   }
+}
+
+.calendar-page .room-calendar {
+  margin-top: 1.5rem;
 }
 
 /* Month and Year Pickers */

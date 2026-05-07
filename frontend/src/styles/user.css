@@ -13,16 +13,16 @@
 }
 
 .booking-card {
-  background: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
   padding: 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   transition: box-shadow 0.2s;
 }
 
 .booking-card:hover {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-strong);
 }
 
 .booking-header {
@@ -34,12 +34,12 @@
 
 .room-info h4 {
   margin: 0 0 5px 0;
-  color: #1a202c;
+  color: var(--text);
   font-size: 18px;
 }
 
 .room-type {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 14px;
 }
 
@@ -50,11 +50,11 @@
 .detail-item {
   margin-bottom: 8px;
   font-size: 14px;
-  color: #374151;
+  color: var(--muted);
 }
 
 .detail-item strong {
-  color: #1a202c;
+  color: var(--text);
 }
 
 .booking-actions {
@@ -64,33 +64,33 @@
 }
 
 .btn-view-details {
-  background: #3b82f6;
+  background: var(--primary);
   color: white;
   border: none;
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .btn-view-details:hover {
-  background: #2563eb;
+  background: var(--primary-600);
 }
 
 .btn-cancel-booking {
-  background: #ef4444;
+  background: var(--accent);
   color: white;
   border: none;
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-size: 14px;
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .btn-cancel-booking:hover {
-  background: #dc2626;
+  background: var(--accent-600);
 }
 
 .no-bookings {
@@ -99,27 +99,27 @@
 }
 
 .no-bookings-content h3 {
-  color: #1a202c;
+  color: var(--text);
   margin-bottom: 10px;
 }
 
 .no-bookings-content p {
-  color: #6b7280;
+  color: var(--muted);
   margin-bottom: 20px;
 }
 
 .btn-browse-rooms {
-  background: #e53e3e;
+  background: var(--accent);
   color: white;
   padding: 12px 24px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   text-decoration: none;
   font-weight: 500;
   transition: background-color 0.2s;
 }
 
 .btn-browse-rooms:hover {
-  background: #c53030;
+  background: var(--accent-600);
 }
 
 /* Room Booking Styles */
@@ -133,13 +133,13 @@
 }
 
 .rooms-header h3 {
-  color: #1a202c;
+  color: var(--text);
   margin-bottom: 10px;
   font-size: 28px;
 }
 
 .rooms-header p {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 16px;
 }
 
@@ -154,11 +154,11 @@
 }
 
 .room-card {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
   padding: 24px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--border);
   transition: transform 0.2s, box-shadow 0.2s;
   display: flex;
   flex-direction: column;
@@ -167,7 +167,7 @@
 
 .room-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-strong);
 }
 
 .room-header {
@@ -180,7 +180,7 @@
 .room-number {
   font-size: 20px;
   font-weight: 600;
-  color: #1a202c;
+  color: var(--text);
 }
 
 .room-type-badge {
@@ -205,11 +205,11 @@
   font-size: 18px;
   font-weight: 700;
   color: #ffffff;
-  background: linear-gradient(135deg, #e53e3e 0%, #f87171 100%);
+  background: linear-gradient(135deg, var(--accent) 0%, #d8b071 100%);
   padding: 10px 20px;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   margin-bottom: 10px;
-  box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);
+  box-shadow: var(--accent-glow);
   position: relative;
   overflow: hidden;
   min-width: 140px;
@@ -234,13 +234,13 @@
 }
 
 .room-capacity {
-  color: #6b7280;
+  color: var(--muted);
   font-size: 14px;
   margin-bottom: 10px;
 }
 
 .room-description {
-  color: #374151;
+  color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
   margin-bottom: 15px;
@@ -252,7 +252,7 @@
 }
 
 .room-amenities h4 {
-  color: #1a202c;
+  color: var(--text);
   font-size: 14px;
   margin-bottom: 8px;
 }
@@ -264,21 +264,21 @@
 }
 
 .amenity-tag {
-  background: #f3f4f6;
-  color: #374151;
+  background: var(--chip);
+  color: var(--text);
   padding: 4px 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   font-size: 12px;
   font-weight: 500;
 }
 
 .book-room-btn {
   width: 100%;
-  background: #e53e3e;
+  background: var(--accent);
   color: white;
   border: none;
   padding: 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -287,13 +287,13 @@
 }
 
 .book-room-btn:hover {
-  background: #c53030;
+  background: var(--accent-600);
 }
 
 .no-rooms {
   text-align: center;
   padding: 60px 20px;
-  color: #6b7280;
+  color: var(--muted);
 }
 
 /* Booking Form Styles */
@@ -311,7 +311,7 @@
 
 .booking-form label {
   font-weight: 600;
-  color: #374151;
+  color: var(--text);
   font-size: 14px;
 }
 
@@ -319,8 +319,8 @@
 .booking-form select,
 .booking-form textarea {
   padding: 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font-size: 14px;
   transition: border-color 0.2s;
 }
@@ -329,19 +329,20 @@
 .booking-form select:focus,
 .booking-form textarea:focus {
   outline: none;
-  border-color: #e53e3e;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(184, 140, 74, 0.16);
 }
 
 .booking-summary {
-  background: #f9fafb;
+  background: var(--surface-2);
   padding: 20px;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
 }
 
 .booking-summary h4 {
   margin: 0 0 15px 0;
-  color: #1a202c;
+  color: var(--text);
   font-size: 16px;
 }
 
@@ -354,48 +355,48 @@
 
 .summary-row.total {
   font-weight: 600;
-  color: #1a202c;
-  border-top: 1px solid #e5e7eb;
+  color: var(--text);
+  border-top: 1px solid var(--border);
   padding-top: 8px;
   margin-top: 8px;
 }
 
 .btn-confirm {
-  background: #10b981;
+  background: var(--primary);
   color: white;
   border: none;
   padding: 12px 24px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .btn-confirm:hover {
-  background: #059669;
+  background: var(--primary-600);
 }
 
 .btn-cancel {
-  background: #6b7280;
-  color: white;
+  background: var(--surface-2);
+  color: var(--text);
   border: none;
   padding: 12px 24px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.2s;
 }
 
 .btn-cancel:hover {
-  background: #4b5563;
+  background: var(--border);
 }
 
 .btn-close {
-  background: #6b7280;
-  color: white;
+  background: var(--surface-2);
+  color: var(--text);
   border: none;
   padding: 10px 20px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-weight: 500;
   cursor: pointer;
   transition: background-color 0.2s;
@@ -1230,11 +1231,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, rgba(31, 58, 91, 0.95) 0%, rgba(20, 24, 32, 0.95) 100%);
+  color: #f8f4ee;
   padding: 0.75rem 1rem;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: 1px solid rgba(184, 140, 74, 0.2);
 }
 
 .selected-date-banner span {
@@ -1243,9 +1245,9 @@
 }
 
 .clear-date-btn {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
   border: none;
-  color: white;
+  color: #f8f4ee;
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -1258,7 +1260,7 @@
 }
 
 .clear-date-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.22);
 }
 
 /* Profile Page Styles */

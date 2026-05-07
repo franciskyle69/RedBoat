@@ -15,6 +15,8 @@ function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+
+  const digitsOnly = (value: string) => value.replace(/\D+/g, "");
   const [username, setUsername] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -268,8 +270,10 @@ function SignupPage() {
             <label>Phone Number</label>
             <input
               type="tel"
+              inputMode="numeric"
+              pattern="[0-9]*"
               value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
+              onChange={(e) => setPhoneNumber(digitsOnly(e.target.value))}
               placeholder="Enter your phone number"
             />
           </div>

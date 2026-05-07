@@ -36,7 +36,7 @@ export function SmartNavigation({
   useEffect(() => {
     const checkUserContext = async () => {
       try {
-        const response = await fetch('http://localhost:5000/me', {
+        const response = await fetch(`${API_BASE_URL}/me`, {
           credentials: 'include'
         });
         if (response.ok) {

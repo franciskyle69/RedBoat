@@ -24,6 +24,7 @@ const UserSettings = lazy(() => import('../pages/User/Settings'));
 // Admin pages
 const AdminDashboard = lazy(() => import('../pages/Admin/Dashboard'));
 const UserManagement = lazy(() => import('../pages/Admin/UserManagement'));
+const AdminFeedback = lazy(() => import('../pages/Admin/Feedback'));
 const RoomManagement = lazy(() => import('../pages/Admin/RoomManagement'));
 const AdminBookings = lazy(() => import('../pages/Admin/Bookings'));
 const AdminCalendar = lazy(() => import('../pages/Admin/Calendar'));
@@ -213,6 +214,17 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'users',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'manageUsers',
+  },
+  {
+    path: '/admin/feedback',
+    component: AdminFeedback,
+    title: 'Feedback Management',
+    description: 'Review feedback and send responses',
+    icon: 'feedback',
+    requiresAuth: true,
+    requiredRole: 'admin',
+    requiredPermission: 'manageUsers',
   },
   {
     path: '/admin/room-management',
@@ -222,6 +234,7 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'home',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'manageRooms',
   },
   {
     path: '/admin/bookings',
@@ -231,6 +244,7 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'calendar',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'manageBookings',
   },
   {
     path: '/admin/calendar',
@@ -240,6 +254,7 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'calendar',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'viewCalendar',
   },
   {
     path: '/admin/housekeeping',
@@ -249,6 +264,7 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'cleaning',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'manageHousekeeping',
   },
   {
     path: '/admin/reports',
@@ -258,6 +274,7 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'chart',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'viewReports',
   },
   {
     path: '/admin/revenue-tracking',
@@ -267,6 +284,7 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'payments',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'viewRevenue',
   },
   {
     path: '/admin/activity-logs',
@@ -276,6 +294,7 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'list',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'viewActivityLogs',
   },
   {
     path: '/admin/settings',
@@ -285,6 +304,7 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'settings',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'manageSettings',
   },
   {
     path: '/admin/backup',
@@ -294,6 +314,7 @@ export const adminRoutes: RouteConfig[] = [
     icon: 'database',
     requiresAuth: true,
     requiredRole: 'admin',
+    requiredPermission: 'manageBackup',
     isHidden: true, // Hidden from nav, only superadmin can access
   },
 ];

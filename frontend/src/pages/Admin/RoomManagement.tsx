@@ -438,11 +438,15 @@ function RoomManagement() {
         </div>
       )}
 
-      <div className="admin-content rooms-management">
-        <div className="rooms-page-header">
-          <h3>Rooms</h3>
+      <div className="admin-content rooms-management rooms-page">
+        <div className="admin-page-hero rooms-hero">
+          <div>
+            <p className="admin-page-eyebrow">Inventory</p>
+            <h2 className="admin-page-title">Rooms</h2>
+            <p className="admin-page-subtitle">Manage room details, availability, and housekeeping status.</p>
+          </div>
           <button 
-            className="admin-button primary"
+            className="admin-button primary rooms-primary-action"
             onClick={() => {
               setShowAddForm(true);
               setEditingRoom(null);
@@ -642,7 +646,7 @@ function RoomManagement() {
               <p>No rooms found. Create your first room!</p>
             </div>
           ) : (
-            <div className="rooms-grid">
+            <div className="rooms-grid rooms-grid--lux">
               {rooms.map((room) => (
                 <div
                   key={room._id}

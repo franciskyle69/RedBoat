@@ -196,24 +196,25 @@ function AdminCalendar() {
 
   return (
     <AdminLayout pageTitle="Calendar">
-
-      <div className="admin-calendar-content">
-        <div className="admin-calendar-header">
-          <h3>Room Management Calendar</h3>
-          <p>Monitor room occupancy, manage bookings, and track availability</p>
-          
-          <div className="view-mode-toggle">
+      <div className="admin-calendar-content calendar-page">
+        <div className="admin-page-hero calendar-hero">
+          <div>
+            <p className="admin-page-eyebrow">Scheduling</p>
+            <h2 className="admin-page-title">Room Management Calendar</h2>
+            <p className="admin-page-subtitle">Monitor occupancy, manage bookings, and track availability.</p>
+          </div>
+          <div className="calendar-view-toggle">
             <button 
               className={`toggle-btn ${viewMode === 'calendar' ? 'active' : ''}`}
               onClick={() => setViewMode('calendar')}
             >
-              📅 Calendar View
+              Calendar View
             </button>
             <button 
               className={`toggle-btn ${viewMode === 'bookings' ? 'active' : ''}`}
               onClick={() => setViewMode('bookings')}
             >
-              📋 Bookings List
+              Bookings List
             </button>
           </div>
         </div>

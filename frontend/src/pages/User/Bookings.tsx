@@ -192,21 +192,28 @@ function Bookings() {
 
   return (
     <UserLayout pageTitle="My Bookings">
-      <div className="user-bookings-content">
-        <div className="bookings-header">
-          <h3>Your Reservations ({filteredBookings.length})</h3>
+      <div className="user-bookings-content bookings-page">
+        <div className="bookings-header bookings-header--elevated">
+          <div className="bookings-title-wrap">
+            <p className="bookings-eyebrow">Your Stay</p>
+            <h3>
+              Your Reservations <span className="bookings-count">({filteredBookings.length})</span>
+            </h3>
+          </div>
           {selectedDate && (
             <div className="selected-date-banner">
-              <span>📅 Showing bookings for: {new Date(selectedDate).toLocaleDateString()}</span>
+              <span>Showing bookings for {new Date(selectedDate).toLocaleDateString()}</span>
               <button 
                 className="clear-date-btn"
                 onClick={() => setSelectedDate(null)}
                 title="Clear date filter"
               >
-                ✕
+                ×
               </button>
             </div>
           )}
+        </div>
+        <div className="bookings-filters">
           <div className="filter-buttons">
             <button 
               className={filter === "all" ? "filter-btn active" : "filter-btn"}
@@ -248,7 +255,7 @@ function Bookings() {
         </div>
         <div className="bookings-table-container">
           {filteredBookings.length > 0 && (
-            <table className="bookings-table user-bookings-table">
+            <table className="bookings-table bookings-table--lux user-bookings-table">
               <thead>
                 <tr>
                   <th>Reference</th>
@@ -266,12 +273,7 @@ function Bookings() {
                 {filteredBookings.map((booking) => (
                   <tr key={booking._id}>
                     <td>
-                      <span className="booking-reference" style={{ 
-                        fontFamily: 'monospace', 
-                        fontWeight: 600,
-                        color: '#6366f1',
-                        fontSize: '0.85rem'
-                      }}>
+                      <span className="booking-reference">
                         {getBookingReference(booking)}
                       </span>
                     </td>
